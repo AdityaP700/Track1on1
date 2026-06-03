@@ -1,0 +1,20 @@
+{
+  "name": "track1on1-monorepo",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:marketing": "npm run dev --workspace=apps/marketing",
+    "dev:dashboard": "npm run dev --workspace=apps/dashboard",
+    "dev:backend": "npm run dev --workspace=apps/backend",
+    "dev": "npm run dev:backend & npm run dev:dashboard & npm run dev:marketing",
+    "build": "npm run build --workspaces",
+    "lint": "npm run lint --workspaces",
+    "db:setup": "npm run setup --workspace=packages/db",
+    "db:seed": "npm run seed --workspace=packages/db",
+    "db:migrate": "npm run migrate --workspace=packages/db",
+    "db:reset": "npm run reset --workspace=packages/db"
+  }
+}

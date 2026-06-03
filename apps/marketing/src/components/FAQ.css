@@ -1,0 +1,262 @@
+/* ── FAQ SECTION ── */
+.faq {
+  width: 100%;
+  padding-top: 100px; /* Generates elegant, generous space above on large screens */
+  padding-bottom: 120px;
+  background: rgba(255,255,255,0.48);
+  backdrop-filter: blur(8px) saturate(150%);
+  -webkit-backdrop-filter: blur(8px) saturate(150%);
+}
+
+/* ── Section label ── */
+.faq__arch-wrap {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  height: 120px;         
+  margin-bottom: 32px; /* Increased to push heading further down */
+  padding-top: 40px;
+  background: transparent;
+}
+
+.faq__arch-img { 
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -56%); 
+  width: 340px;      
+  max-width: 85vw; /* CRITICAL: Prevents the image from overflowing the viewport width on tiny phones */
+  height: auto;
+  object-fit: contain;
+  pointer-events: none; 
+  z-index: 0;          
+  background: none !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+
+.faq__arch-label {
+  position: relative;
+  z-index: 1;          
+  display: inline-flex;
+  align-items: center;
+  background: #ffffff;  
+  border: 1px solid rgba(0, 0, 0, 0.08); 
+  border-radius: var(--radius-pill, 99px);
+  font-size: 12px;
+  font-weight: 500;
+  color: #111111;       
+  padding: 6px 14px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04); 
+}
+
+/* ── Heading ── */
+.faq__head { text-align: center; margin-bottom: 56px; padding: 0 24px; }
+.faq__title {
+  font-size: clamp(38px, 5vw, 68px);
+  font-weight: 900;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+  color: var(--text);
+  margin-bottom: 16px;
+}
+.faq__sub { font-size: 16px; color: var(--text-3); line-height: 1.65; letter-spacing: -0.01em; }
+
+/* ── Two-col grid ── */
+.faq__container {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 32px;
+  align-items: start;
+}
+.faq__col { display: flex; flex-direction: column; }
+
+/* ==========================================================================
+   ── STAGGERED ENTRANCE SCROLL ANIMATION ──
+   ========================================================================== */
+.faq__item { 
+  border-bottom: 1px solid var(--border); 
+  overflow: hidden; 
+  opacity: 0;
+  transform: translateY(30px);
+  will-change: transform, opacity;
+}
+.faq__item:first-child { border-top: 1px solid var(--border); }
+
+/* Triggered asynchronously using JS IntersectionObserver class target */
+.faq__container--visible .faq__item {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.6s cubic-bezier(0.215, 0.61, 0.355, 1),
+              transform 0.6s cubic-bezier(0.215, 0.61, 0.355, 1);
+  /* Uses CSS variable delay multiplication inline */
+  transition-delay: calc(var(--item-idx) * 0.08s);
+}
+
+/* ==========================================================================
+   ── CORE ACCORDION ITEM STYLES ──
+   ========================================================================== */
+.faq__q {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 24px 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+}
+
+.faq__q-text {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-2);
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+  flex: 1;
+  transition: color 0.25s ease;
+}
+.faq__q:hover .faq__q-text,
+.faq__item--open .faq__q-text { 
+  color: var(--text); 
+}
+
+/* Morphing Geometry Smooth Cross Icon */
+.faq__icon {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--border-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  transition: border-color 0.25s, background-color 0.25s;
+}
+
+.faq__q:hover .faq__icon {
+  border-color: var(--text-3);
+}
+
+.faq__icon-cross {
+  position: relative;
+  width: 12px;
+  height: 12px;
+  display: block;
+}
+
+/* Vertical and horizontal arms of the plus sign */
+.faq__icon-cross::before,
+.faq__icon-cross::after {
+  content: "";
+  position: absolute;
+  background-color: var(--text-3);
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.25s;
+}
+
+/* Horizontal line */
+.faq__icon-cross::before {
+  top: 5px;
+  left: 0;
+  width: 100%;
+  height: 2px;
+}
+
+/* Vertical line */
+.faq__icon-cross::after {
+  top: 0;
+  left: 5px;
+  width: 2px;
+  height: 100%;
+}
+
+/* Active open animation properties */
+.faq__item--open .faq__icon {
+  border-color: var(--purple-400);
+  background-color: var(--purple-100);
+}
+
+.faq__item--open .faq__icon-cross::before {
+  transform: rotate(180deg); 
+  background-color: var(--purple-600);
+}
+
+.faq__item--open .faq__icon-cross::after {
+  transform: rotate(90deg); 
+  background-color: var(--purple-600);
+  opacity: 0; 
+}
+
+/* ── Pure CSS Grid Fluid Content Expansion Accordion Body ── */
+.faq__body {
+  display: grid;
+  grid-template-rows: 0fr;
+  will-change: grid-template-rows;
+  transition: grid-template-rows 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.faq__item--open .faq__body { 
+  grid-template-rows: 1fr; 
+}
+
+.faq__a-wrap {
+  overflow: hidden;
+  display: flex;
+  gap: 16px;
+  min-height: 0;
+}
+
+/* Bar Animation Expansion Indicator */
+.faq__bar {
+  width: 2.5px;
+  border-radius: 4px;
+  background: linear-gradient(to bottom, var(--purple-400), var(--purple-600));
+  flex-shrink: 0;
+  align-self: stretch;
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.faq__item--open .faq__bar {
+  transform: scaleY(1);
+}
+
+.faq__a { 
+  font-size: 14.5px; 
+  font-weight: 400; 
+  color: var(--text-3); 
+  line-height: 1.7; 
+  letter-spacing: -0.01em; 
+  padding-bottom: 24px;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.faq__item--open .faq__a {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 0.08s; 
+}
+
+/* ── Responsive Screen Adjustments ── */
+@media (max-width: 768px) {
+  .faq { 
+    padding-top: 60px; /* Guarantees explicit clean spacing above the arch component on mobile viewports */
+  }
+  .faq__container { grid-template-columns: 1fr; gap: 0; }
+  .faq__col:last-child .faq__item:first-child { border-top: none; }
+  .faq__title { font-size: 38px; }
+  
+  .faq__arch-wrap { 
+    height: 80px; /* Adjusted height to keep scale proportional with max-width restriction */
+    margin-bottom: 24px;
+  }
+  .faq__item { transform: translateY(20px); }
+}

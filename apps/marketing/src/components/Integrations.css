@@ -1,0 +1,225 @@
+/* ── INTEGRATIONS ── */
+.integ {
+  width: 100%;
+  background: rgba(248, 245, 255, 0.45);
+  padding: 100px 0 120px;
+  overflow: hidden;
+}
+
+.integ__container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 56px;
+}
+
+/* ── Heading ── */
+.integ__head {
+  text-align: center;
+  padding: 0 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+.integ__label {
+  display: inline-block;
+  background: rgba(139, 92, 246, 0.08);
+  color: var(--purple-600);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 6px 16px;
+  border-radius: var(--radius-pill, 99px);
+  border: 1px solid rgba(139, 92, 246, 0.15);
+}
+.integ__title {
+  font-size: clamp(34px, 4.5vw, 54px);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: var(--text, #111111);
+}
+.integ__sub {
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--text-3);
+  line-height: 1.65;
+  letter-spacing: -0.01em;
+  max-width: 480px;
+}
+
+/* ── Seamless Marquee Track ── */
+.integ__marquee-wrap {
+  width: 100%;
+  overflow: hidden;
+  padding: 16px 0;
+  position: relative;
+  mask-image: linear-gradient(to right, transparent 0%, black 15%, black 85%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 15%, black 85%, transparent 100%);
+}
+
+.integ__marquee {
+  display: flex;
+  width: max-content;
+  gap: 32px; /* Increased track gap to emphasize standalone floating items */
+  animation: marquee-fwd 38s linear infinite;
+}
+
+.integ__marquee:hover .integ__chip {
+  animation-play-state: paused;
+}
+
+/* ── Transparent Glassmorphic Pods ── */
+.integ__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 16px 6px 6px;
+  background: rgba(255, 255, 255, 0.35); /* Pure crystal frosted texture */
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.55); /* High contrast light ring */
+  border-radius: 14px;
+  white-space: nowrap;
+  
+  /* Soft micro depth map shadows */
+  box-shadow: 
+    0 4px 14px rgba(139, 92, 246, 0.04),
+    inset 0 1px 0px rgba(255, 255, 255, 0.4);
+    
+  transform: translateY(0);
+  transition: transform 0.25s cubic-bezier(0.2, 1, 0.4, 1), 
+              background-color 0.25s ease, 
+              border-color 0.25s ease,
+              box-shadow 0.25s ease;
+}
+
+/* Floating Elevation Hover Effect */
+.integ__chip:hover {
+  transform: translateY(-4px) scale(1.02);
+  background: rgba(255, 255, 255, 0.65);
+  border-color: rgba(139, 92, 246, 0.3);
+  box-shadow: 
+    0 12px 28px rgba(139, 92, 246, 0.09),
+    inset 0 1px 0px rgba(255, 255, 255, 0.5);
+}
+
+/* Image Containers - Completely Background-Free */
+.integ__chip-logo-wrap {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: transparent !important; /* No white background containers */
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.integ__chip-img {
+  width: 26px; /* Slightly adjusted scale footprint */
+  height: 26px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.06)); /* Gives logos crisp baseline floating separation */
+}
+
+.integ__chip-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text, #111111);
+  letter-spacing: -0.02em;
+}
+
+/* ── Premium Request Button ── */
+.integ__cta {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px; /* Optimized layout spacing */
+  padding: 0 24px;
+}
+.integ__cta-question { 
+  font-size: 15px; 
+  font-weight: 600; 
+  color: var(--text-3); 
+  letter-spacing: -0.01em; 
+}
+
+.integ__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: var(--purple-600, #6d28d9);
+  color: #ffffff !important;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  padding: 12px 28px;
+  border-radius: 14px;
+  text-decoration: none;
+  box-shadow: 
+    0 4px 12px rgba(109, 40, 217, 0.2),
+    0 12px 28px rgba(109, 40, 217, 0.15);
+  
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), 
+              background-color 0.2s ease, 
+              box-shadow 0.2s ease;
+}
+
+.integ__btn:hover {
+  background: var(--purple-700, #5b21b6);
+  transform: translateY(-2px);
+  box-shadow: 
+    0 6px 16px rgba(109, 40, 217, 0.25),
+    0 16px 36px rgba(109, 40, 217, 0.22);
+}
+
+.integ__btn:active {
+  transform: translateY(0);
+}
+
+.integ__btn-arrow {
+  font-size: 16px;
+  line-height: 1;
+  transition: transform 0.2s ease;
+}
+.integ__btn:hover .integ__btn-arrow {
+  transform: translateX(3px); /* Interactive motion trigger */
+}
+
+.integ__cta-note { 
+  font-size: 13px; 
+  color: var(--text-3); 
+  line-height: 1.5;
+  letter-spacing: -0.01em; 
+  max-width: 380px; 
+}
+
+/* Infinite Scroll Engine Keys */
+@keyframes marquee-fwd {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(calc(-50% - 16px)); } /* Calibrated exact match for custom gap step */
+}
+
+/* ── Mobile Layout Enhancements ── */
+@media (max-width: 600px) {
+  .integ { padding: 70px 0 80px; }
+  .integ__container { gap: 40px; }
+  .integ__marquee { gap: 20px; }
+  .integ__chip { padding: 5px 14px 5px 5px; gap: 8px; border-radius: 11px; }
+  .integ__chip-logo-wrap { width: 28px; height: 28px; }
+  .integ__chip-img { width: 20px; height: 20px; }
+  .integ__chip-name { font-size: 14px; }
+  
+  .integ__btn { 
+    width: 100%; /* Spans full width dynamically on compact phones */
+    max-width: 320px; 
+    padding: 14px 24px;
+    border-radius: 12px;
+  }
+}

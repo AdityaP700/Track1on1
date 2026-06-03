@@ -1,0 +1,242 @@
+/* ==========================================================================
+   ── FEATURES SECTION ──
+   ========================================================================== */
+.features {
+  width: 100%;
+  padding-top: 100px; /* Generates elegant, generous space above on large screens */
+  padding-bottom: 120px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.48);
+  backdrop-filter: blur(8px) saturate(150%);
+  -webkit-backdrop-filter: blur(8px) saturate(150%);
+}
+
+/* ── Section label / Arch ── */
+.features__arch-wrap {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end; 
+  height: 120px;         
+  margin-bottom: 32px; 
+  padding-top: 40px;
+}
+
+/* ── Asynchronous Sunrise Entrance ── */
+.features__arch-img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  
+  /* Initial state: Hidden and sitting flat behind the label white background */
+  transform: translate(-50%, -10%) scale(0.9);
+  opacity: 0;
+  
+  width: 340px;        
+  max-width: 85vw; 
+  height: auto;
+  object-fit: contain;
+  pointer-events: none; 
+  z-index: 0;           
+  will-change: transform, opacity;
+  
+  /* Resets/Fixes */
+  background: none !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+
+/* The Active Sunrise Trigger */
+.features--visible .features__arch-img {
+  transform: translate(-50%, -56%) scale(1);
+  opacity: 1;
+  transition: opacity 0.8s ease-out,
+              transform 1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.features__arch-label {
+  position: relative;
+  z-index: 1; /* Masking layer blocking the un-triggered arch */          
+  display: inline-flex;
+  align-items: center;
+  background: #ffffff;  
+  border: 1px solid rgba(0, 0, 0, 0.08); 
+  border-radius: var(--radius-pill, 99px);
+  font-size: 12px;
+  font-weight: 500;
+  color: #111111;       
+  padding: 6px 14px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04); 
+}
+
+/* ── Section heading ── */
+.features__head {
+  text-align: center;
+  margin-bottom: 56px;
+  padding: 0 24px;
+}
+.features__title {
+  font-size: clamp(36px, 4.5vw, 60px);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: var(--text);
+  margin-bottom: 16px;
+}
+.features__sub {
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--text-3);
+  line-height: 1.65;
+  letter-spacing: -0.01em;
+}
+
+/* ── Cards Grid Layout ── */
+.features__container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.features__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 20px;
+  width: 100%;
+}
+
+/* ==========================================================================
+   ── LIQUID GLASS FEATURE CARDS ──
+   ========================================================================== */
+.feat-card {
+  background: rgba(255, 255, 255, 0.40); 
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.50); 
+  border-radius: 24px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.02), 
+              0 12px 36px rgba(139, 92, 246, 0.03);
+  position: relative;
+  
+  /* ── Hardware Acceleration Hooks ── */
+  will-change: transform, opacity;
+  transform-style: preserve-3d;
+  transition: border-color 0.3s cubic-bezier(0.25, 1, 0.5, 1), 
+              box-shadow 0.3s cubic-bezier(0.25, 1, 0.5, 1), 
+              background-color 0.3s ease,
+              transform 0.2s cubic-bezier(0.25, 1, 0.5, 1) !important; 
+}
+
+/* Inner light-reflection gloss overlay */
+.feat-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: 24px;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(255,255,255,0.6) 0%, transparent 40%, rgba(139,92,246,0.08) 100%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  z-index: 2;
+}
+
+.feat-card:hover {
+  transform: translateY(-5px) scale(1.01) !important;
+  border-color: rgba(139, 92, 246, 0.35);
+  background: rgba(255, 255, 255, 0.52);
+  box-shadow: 0 16px 44px rgba(139, 92, 246, 0.10), 
+              0 4px 12px rgba(0, 0, 0, 0.02);
+}
+
+/* Icon Badge Container Area */
+.feat-card__icon-wrap {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: var(--purple-50);
+  border: 1px solid var(--purple-100);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 24px;
+  margin-left: 24px;
+  font-size: 24px;
+  box-shadow: inset 0 2px 4px rgba(255,255,255,0.8);
+}
+
+/* Text Body Content */
+.feat-card__body { 
+  padding: 18px 24px 24px; 
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+}
+
+.feat-card__title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.02em;
+  margin-bottom: 8px;
+}
+
+.feat-card__desc {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text-3);
+  line-height: 1.6;
+  letter-spacing: -0.01em;
+  flex-grow: 1;
+}
+
+.feat-card__link {
+  margin-top: 16px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--purple-600);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: transform 0.2s ease;
+}
+
+.feat-card:hover .feat-card__link {
+  transform: translateX(4px);
+  color: var(--purple-700);
+}
+
+/* ==========================================================================
+   ── RESPONSIVE RESPONDERS ──
+   ========================================================================== */
+@media (max-width: 900px) {
+  .features__grid {
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .features {
+    padding-top: 40px;
+    padding-bottom: 48px;
+  }
+  .features__grid {
+    grid-template-columns: 1fr;
+  }
+  .features__arch-wrap { 
+    height: 80px; 
+    margin-bottom: 24px;
+  }
+  
+  .features--visible .features__arch-img {
+    transform: translate(-50%, -54%) scale(1);
+  }
+  .feat-card__body { padding: 18px 20px 20px; }
+}

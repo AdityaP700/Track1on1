@@ -1,0 +1,171 @@
+/* ── STEPS SECTION ── */
+.steps {
+  width: 100%;
+  background: rgba(248,245,255,0.45);
+  backdrop-filter: blur(8px) saturate(150%);
+  -webkit-backdrop-filter: blur(8px) saturate(150%);
+  padding: 80px 24px 140px;
+}
+
+/* Section header */
+.steps__head {
+  text-align: center;
+  margin-bottom: 72px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+.steps__section-label {
+  display: inline-block;
+  background: var(--purple-100);
+  color: var(--purple-600);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 6px 16px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--purple-200);
+}
+.steps__section-title {
+  font-size: clamp(36px, 4.5vw, 58px);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: var(--text);
+}
+
+.steps__container {
+  max-width: 780px;
+  margin: 0 auto;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Vertical track ── */
+.steps__track {
+  position: absolute;
+  left: 42px;
+  top: 24px;
+  bottom: 24px;
+  width: 2px;
+  background: rgba(0,0,0,0.07);
+  border-radius: 2px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.steps__track-fill {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, var(--purple-400) 0%, var(--purple-600) 50%, #10B981 100%);
+  transform-origin: top center;
+  transform: scaleY(0);
+  border-radius: 2px;
+  transition: transform 0.12s linear;
+  box-shadow: 0 0 12px var(--purple-500), 0 0 20px #10B981;
+}
+
+/* ── Step row ── */
+.steps__item {
+  display: grid;
+  grid-template-columns: 86px 1fr;
+  gap: 0 32px;
+  position: relative;
+  min-height: 220px;
+  padding-bottom: 64px;
+}
+.steps__item:last-child { padding-bottom: 0; }
+
+/* ── Left col ── */
+.steps__left {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 2px;
+  position: relative;
+  z-index: 1;
+}
+.steps__dot-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  transition: opacity 0.4s ease;
+}
+.steps__dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid rgba(0,0,0,0.14);
+  background: rgba(255,255,255,0.45);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  transition: border-color 0.3s, background 0.3s, box-shadow 0.3s;
+  flex-shrink: 0;
+}
+.steps__dot--active {
+  border-color: var(--purple-500);
+  background: var(--purple-500);
+  box-shadow: 0 0 0 5px rgba(139,92,246,0.15), 0 0 16px var(--glow);
+}
+.steps__num {
+  font-family: var(--font-display, 'Space Grotesk', sans-serif);
+  font-size: 52px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  background: linear-gradient(135deg, var(--purple-500) 0%, var(--purple-700) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  display: block;
+  margin-top: 4px;
+}
+
+/* ── Right col ── */
+.steps__content {
+  padding-top: 0;
+  will-change: opacity, transform;
+  transition: opacity 0.15s linear, transform 0.15s linear;
+}
+.steps__tag {
+  display: inline-block;
+  background: var(--purple-100);
+  color: var(--purple-600);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--purple-200);
+  margin-bottom: 14px;
+}
+.steps__title {
+  font-size: clamp(22px, 2.8vw, 30px);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  color: var(--text);
+  margin-bottom: 14px;
+}
+.steps__desc {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.75;
+  color: var(--text-3);
+  letter-spacing: -0.01em;
+  max-width: 480px;
+  margin-bottom: 24px;
+}
+.steps__btn { font-size: 14px; padding: 11px 20px; border-radius: var(--radius-md); }
+
+@media (max-width: 600px) {
+  .steps { padding: 40px 16px 60px; }
+  .steps__header { margin-bottom: 40px; }
+  .steps__track { left: 28px; }
+  .steps__item { grid-template-columns: 60px 1fr; gap: 0 16px; min-height: 180px; padding-bottom: 36px; }
+  .steps__num { font-size: 36px; }
+}

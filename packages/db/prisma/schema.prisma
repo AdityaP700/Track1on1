@@ -1,0 +1,265 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Workspace {
+  id             String          @id @default(uuid())
+  slug           String          @unique
+  name           String
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  members        Member[]
+  contentSources ContentSource[]
+  visitors       Visitor[]
+  contentItems   Content[]
+  smartLinks     SmartLink[]
+  dmCampaigns    DMCampaign[]
+  customers      Customer[]
+  attributionRuns AttributionRun[]
+}
+
+model User {
+  id        String   @id @default(uuid())
+  clerkId   String   @unique
+  email     String   @unique
+  name      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  members   Member[]
+}
+
+enum Role {
+  OWNER
+  ADMIN
+  MEMBER
+}
+
+model Member {
+  id          String    @id @default(uuid())
+  workspaceId String
+  userId      String
+  role        Role      @default(MEMBER)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, userId])
+}
+
+enum PlatformType {
+  YOUTUBE
+  INSTAGRAM
+  TWITTER
+  LINKEDIN
+  REDDIT
+  TIKTOK
+  BLOG
+  EMAIL
+  PODCAST
+  CUSTOM
+}
+
+model ContentSource {
+  id             String       @id @default(uuid())
+  workspaceId    String
+  platform       PlatformType
+  platformId     String       // e.g. YouTube channel ID, IG handle
+  displayName    String
+  credentialsJson String?     // OAuth / access tokens encrypted
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  workspace      Workspace    @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, platform, platformId])
+}
+
+model Visitor {
+  id             String          @id @default(uuid())
+  workspaceId    String
+  canonicalId    String?         // Self-reference if merged into another visitor
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  workspace      Workspace       @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  identityNodes  IdentityNode[]
+  journeys       Journey[]
+  customer       Customer?
+  mergedInto     Visitor?        @relation("MergedVisitor", fields: [canonicalId], references: [id])
+  mergedVisitors Visitor[]       @relation("MergedVisitor")
+}
+
+enum IdentityType {
+  COOKIE
+  FINGERPRINT
+  EMAIL
+  STRIPE_CUST_ID
+  IG_USERNAME
+  X_USERNAME
+  LI_USERNAME
+  PHONE
+}
+
+model IdentityNode {
+  id          String       @id @default(uuid())
+  visitorId   String
+  type        IdentityType
+  value       String       // e.g. raw cookie value, email address, handle
+  createdAt   DateTime     @default(now())
+  visitor     Visitor      @relation(fields: [visitorId], references: [id], onDelete: Cascade)
+
+  @@unique([visitorId, type, value])
+  @@index([type, value])
+}
+
+model Journey {
+  id          String       @id @default(uuid())
+  visitorId   String
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  visitor     Visitor      @relation(fields: [visitorId], references: [id], onDelete: Cascade)
+  conversions Conversion[]
+}
+
+model Conversion {
+  id             String          @id @default(uuid())
+  journeyId      String
+  eventType      String          // e.g. 'purchase', 'call_booked'
+  revenueUsd     Decimal?        @db.Decimal(10, 2)
+  currency       String          @default("USD")
+  occurredAt     DateTime        @default(now())
+  journey        Journey         @relation(fields: [journeyId], references: [id], onDelete: Cascade)
+  touches        ConversionTouch[]
+}
+
+model ConversionTouch {
+  id            String      @id @default(uuid())
+  conversionId  String
+  contentId     String?
+  keywordId     String?     // DM keyword that triggered
+  platform      PlatformType
+  touchedAt     DateTime
+  touchSequence Int         // Order in journey (1, 2, 3...)
+  conversion    Conversion  @relation(fields: [conversionId], references: [id], onDelete: Cascade)
+  content       Content?    @relation(fields: [contentId], references: [id], onDelete: SetNull)
+  keyword       DMKeyword?  @relation(fields: [keywordId], references: [id], onDelete: SetNull)
+
+  @@index([conversionId, touchSequence])
+}
+
+model AttributionRun {
+  id           String   @id @default(uuid())
+  workspaceId  String
+  startedAt    DateTime @default(now())
+  completedAt  DateTime?
+  status       String   @default("RUNNING") // RUNNING, COMPLETED, FAILED
+  workspace    Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  results      ContentAttribution[]
+
+  @@index([workspaceId, completedAt])
+}
+
+model Content {
+  id          String        @id @default(uuid())
+  workspaceId String
+  platform    PlatformType
+  externalId  String        // Video ID, Post ID, Tweet ID
+  title       String
+  url         String
+  publishedAt DateTime
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  workspace   Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  smartLinks  SmartLink[]
+  attributions ContentAttribution[]
+  scores      ContentScore[]
+  touches     ConversionTouch[]
+
+  @@unique([workspaceId, platform, externalId])
+}
+
+model SmartLink {
+  id          String        @id @default(uuid())
+  workspaceId String
+  contentId   String?       // Associated content piece
+  slug        String        @unique // e.g. "l/workspace/abc"
+  destination String
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  workspace   Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  content     Content?      @relation(fields: [contentId], references: [id], onDelete: SetNull)
+}
+
+model DMCampaign {
+  id          String      @id @default(uuid())
+  workspaceId String
+  platform    PlatformType
+  name        String
+  isActive    Boolean     @default(true)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  workspace   Workspace   @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  keywords    DMKeyword[]
+}
+
+model DMKeyword {
+  id           String     @id @default(uuid())
+  campaignId   String
+  keyword      String     // e.g. "guide", "training"
+  replyMessage String     // Response layout / text
+  linkAttached String?    // Auto-generated tracking link attached
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  campaign     DMCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  touches      ConversionTouch[]
+
+  @@unique([campaignId, keyword])
+}
+
+model Customer {
+  id          String    @id @default(uuid())
+  workspaceId String
+  visitorId   String    @unique
+  email       String?
+  name        String?
+  phone       String?
+  ltvUsd      Decimal   @default(0.00) @db.Decimal(10, 2)
+  firstSeenAt DateTime  @default(now())
+  lastSeenAt  DateTime  @updatedAt
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  visitor     Visitor   @relation(fields: [visitorId], references: [id], onDelete: Cascade)
+}
+
+model ContentAttribution {
+  id            String   @id @default(uuid())
+  contentId     String
+  attributionRunId String
+  modelType     String   // FIRST_TOUCH, LAST_TOUCH, LINEAR, TIME_DECAY, POSITION_BASED
+  revenueUsd    Decimal  @db.Decimal(10, 2)
+  calculatedAt  DateTime @default(now())
+  content       Content  @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  attributionRun AttributionRun @relation(fields: [attributionRunId], references: [id], onDelete: Cascade)
+
+  @@unique([contentId, attributionRunId, modelType])
+  @@index([attributionRunId])
+}
+
+model ContentScore {
+  id            String   @id @default(uuid())
+  contentId     String
+  weekOf        DateTime // Start of week (Monday)
+  revenueScore  Decimal  @default(0) @db.Decimal(10, 2)  // Total revenue from this content
+  influenceScore Int     @default(0)  // Engagement + reach
+  leadScore     Int      @default(0)  // Leads attributed
+  customerScore Decimal  @default(0) @db.Decimal(10, 2)  // Customer LTV
+  ltvScore      Decimal  @default(0) @db.Decimal(10, 2)  // Weighted overall score
+  calculatedAt  DateTime @default(now())
+  content       Content  @relation(fields: [contentId], references: [id], onDelete: Cascade)
+
+  @@unique([contentId, weekOf])
+  @@index([weekOf])
+}

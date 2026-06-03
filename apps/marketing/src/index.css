@@ -1,0 +1,315 @@
+@import "tailwindcss";
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,300..900;1,14..32,300..900&family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@300..700&display=swap');
+
+/* ── RESET ── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* ── TAILWIND CUSTOM ANIMATIONS ── */
+@theme {
+  --animate-aurora: aurora 60s linear infinite;
+}
+
+/* ── DESIGN TOKENS ── */
+:root {
+  /* Backgrounds */
+  --bg:        #ffffff;
+  --bg-2:      #f8f7ff;
+  --bg-3:      #f3f0ff;
+
+  /* Surfaces (glassmorphism, light) */
+  --surface:   rgba(255,255,255,0.80);
+  --surface-2: rgba(255,255,255,0.95);
+  --surface-3: rgba(248,247,255,0.90);
+
+  /* Borders */
+  --border:    rgba(0,0,0,0.07);
+  --border-2:  rgba(0,0,0,0.11);
+  --border-3:  rgba(139,92,246,0.22);
+
+  /* Purple palette */
+  --purple-700: #6d28d9;
+  --purple-600: #7C3AED;
+  --purple-500: #8B5CF6;
+  --purple-400: #A78BFA;
+  --purple-300: #C4B5FD;
+  --purple-200: #DDD6FE;
+  --purple-100: #EDE9FE;
+  --purple-50:  #F5F3FF;
+
+  /* Text */
+  --text:      #0d0b14;
+  --text-2:    rgba(13,11,20,0.72);
+  --text-3:    rgba(13,11,20,0.48);
+  --text-4:    rgba(13,11,20,0.28);
+
+  /* Glow */
+  --glow:      rgba(139,92,246,0.25);
+  --glow-2:    rgba(139,92,246,0.12);
+
+  /* Legacy aliases (used by components) */
+  --color-white:       #ffffff;
+  --color-black:       #0d0b14;
+  --color-dark:        rgba(13,11,20,0.72);
+  --color-mid:         rgba(13,11,20,0.60);
+  --color-mid-2:       rgba(13,11,20,0.50);
+  --color-muted:       rgba(13,11,20,0.55);
+  --color-grey:        rgba(13,11,20,0.48);
+  --color-grey-2:      rgba(13,11,20,0.35);
+  --color-border:      rgba(0,0,0,0.09);
+  --color-bg-tint:     #ede9fe;
+  --color-bg-soft:     #f8f7ff;
+  --color-bg-faint:    #f5f3ff;
+  --color-purple-dark: #6d28d9;
+  --color-purple:      #7C3AED;
+  --color-purple-2:    #8B5CF6;
+  --color-purple-3:    #A78BFA;
+  --color-accent:      rgba(139,92,246,0.35);
+
+  --font-sans:    'Inter', 'Space Grotesk', sans-serif;
+  --font-display: 'Space Grotesk', 'Inter', sans-serif;
+
+  /* Aurora helpers */
+  --white:       #ffffff;
+  --transparent: transparent;
+
+  --radius-sm:   8px;
+  --radius-md:   12px;
+  --radius-lg:   16px;
+  --radius-xl:   24px;
+  --radius-pill: 999px;
+}
+
+/* ── KEYFRAMES ── */
+
+@keyframes aurora {
+  from { background-position: 50% 50%, 50% 50%; }
+  to   { background-position: 350% 50%, 350% 50%; }
+}
+
+@keyframes moveBackground {
+  from { background-position: 0% 0%; }
+  to   { background-position: 0% -1000%; }
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(28px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  33%       { transform: translateY(-14px) rotate(1deg); }
+  66%       { transform: translateY(-6px) rotate(-1deg); }
+}
+
+@keyframes blob-drift {
+  0%, 100% { transform: translate(0,0) scale(1); }
+  33%       { transform: translate(40px,-40px) scale(1.08); }
+  66%       { transform: translate(-20px,30px) scale(0.94); }
+}
+
+@keyframes shimmer {
+  0%   { background-position: -200% center; }
+  100% { background-position:  200% center; }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 20px var(--glow); }
+  50%       { box-shadow: 0 0 60px var(--glow), 0 0 100px var(--glow-2); }
+}
+
+@keyframes marquee-fwd {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+/* ── SCROLL REVEAL ── */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.7s cubic-bezier(0.22,1,0.36,1),
+              transform 0.7s cubic-bezier(0.22,1,0.36,1);
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.reveal-delay-1 { transition-delay: 0.1s; }
+.reveal-delay-2 { transition-delay: 0.2s; }
+.reveal-delay-3 { transition-delay: 0.3s; }
+
+/* ── BASE ── */
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: Inter, sans-serif;
+  background: transparent;
+  color: var(--text);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── TYPOGRAPHY ── */
+h1, h2, h3, h4, h5, h6 {
+  font-family: Inter, "Inter Placeholder", sans-serif;
+}
+
+p {
+  font-family: Inter, sans-serif;
+}
+
+span {
+  font-family: "Instrument Serif", "Instrument Serif Placeholder", serif;
+}
+
+/* Buttons and their children stay in Inter */
+button,
+button span,
+a.btn-black,
+a.btn-black span,
+a.btn-outline,
+a.btn-outline span,
+nav span,
+nav a {
+  font-family: Inter, "Inter Placeholder", sans-serif;
+}
+
+/* Subtle dot-grid background texture — sits above the aurora */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image: radial-gradient(rgba(139,92,246,0.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: -1;
+}
+
+section, nav, footer {
+  position: relative;
+  z-index: 1;
+  /* Glass section borders for depth between panels */
+  border-top: 1px solid rgba(255,255,255,0.40);
+  border-bottom: 1px solid rgba(255,255,255,0.20);
+}
+
+/* ── GLASS UTILITY ── */
+/* Applied to sections and cards to create frosted-glass effect over the aurora */
+.glass-section {
+  background: rgba(255, 255, 255, 0.60);
+  backdrop-filter: blur(8px) saturate(140%);
+  -webkit-backdrop-filter: blur(8px) saturate(140%);
+  border-top: 1px solid rgba(255, 255, 255, 0.55);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.30);
+}
+
+.glass-card {
+  background: rgba(255, 255, 255, 0.72) !important;
+  backdrop-filter: blur(14px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(160%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.55) !important;
+  box-shadow: 0 2px 20px rgba(139,92,246,0.08), 0 1px 0 rgba(255,255,255,0.8) inset !important;
+}
+
+.glass-card--purple {
+  background: rgba(237, 233, 254, 0.68) !important;
+  backdrop-filter: blur(14px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(180%) !important;
+  border: 1px solid rgba(167,139,250,0.40) !important;
+}
+
+a   { text-decoration: none; color: inherit; }
+img { display: block; max-width: 100%; }
+ul  { list-style: none; }
+
+/* ── SHARED BUTTONS — Liquid Glass ── */
+.btn-black {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+  color: var(--purple-700);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 700;
+  padding: 14px 28px;
+  border-radius: 999px;
+  border: 1px solid rgba(139,92,246,0.35);
+  cursor: pointer;
+  letter-spacing: -0.01em;
+  transition: transform 0.25s cubic-bezier(0.175,0.885,0.32,2.2),
+              box-shadow 0.25s ease;
+  background: rgba(237,233,254,0.55);
+  backdrop-filter: blur(12px) saturate(160%);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  box-shadow:
+    0 0 6px rgba(0,0,0,0.03),
+    0 2px 8px rgba(0,0,0,0.08),
+    inset 2px 2px 1px rgba(255,255,255,0.55),
+    inset -1px -1px 1px rgba(255,255,255,0.45),
+    0 0 12px rgba(139,92,246,0.12);
+  text-decoration: none;
+}
+.btn-black:hover {
+  transform: translateY(-2px) scale(1.03);
+  box-shadow:
+    0 6px 24px rgba(139,92,246,0.25),
+    inset 2px 2px 1px rgba(255,255,255,0.6),
+    inset -1px -1px 1px rgba(255,255,255,0.5);
+}
+.btn-black .arrow {
+  display: inline-block;
+  transform: rotate(-45deg);
+  font-size: 16px;
+}
+
+.btn-outline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+  color: var(--text-2);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 500;
+  padding: 14px 24px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.55);
+  cursor: pointer;
+  letter-spacing: -0.01em;
+  transition: transform 0.25s cubic-bezier(0.175,0.885,0.32,2.2),
+              box-shadow 0.25s ease;
+  background: rgba(255,255,255,0.40);
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  box-shadow:
+    0 0 6px rgba(0,0,0,0.03),
+    0 2px 8px rgba(0,0,0,0.06),
+    inset 2px 2px 1px rgba(255,255,255,0.6),
+    inset -1px -1px 1px rgba(255,255,255,0.4);
+  text-decoration: none;
+}
+.btn-outline:hover {
+  transform: translateY(-2px) scale(1.02);
+  border-color: rgba(139,92,246,0.30);
+  box-shadow:
+    0 4px 16px rgba(139,92,246,0.12),
+    inset 2px 2px 1px rgba(255,255,255,0.65),
+    inset -1px -1px 1px rgba(255,255,255,0.5);
+}
+
+.glass-bg{
+  background: rgba(255,255,255,0.48);
+  backdrop-filter: blur(8px) saturate(150%);
+  -webkit-backdrop-filter: blur(8px) saturate(150%); 
+}
