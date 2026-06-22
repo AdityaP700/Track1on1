@@ -1,129 +1,337 @@
+'use client';
+
 import React from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { UserButton } from '@clerk/nextjs';
-import { 
-  LayoutDashboard, 
-  Map, 
-  Youtube, 
-  MessageSquare, 
-  Database, 
-  Users, 
-  Settings,
-  TrendingUp,
-  BarChart3
+import {
+  Bell,
+  LifeBuoy,
+  Moon,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Search,
+  Sun,
 } from 'lucide-react';
+import { useTheme } from '@/app/providers';
+import { OnboardingChecklist } from '@/components/OnboardingChecklist';
+import { WorkspaceProvider } from '@/components/WorkspaceProvider';
+import { WorkspaceSwitcher } from '@/components/WorkspaceSwitcher';
+import { NAV, type NavEntity, findActiveEntity } from './nav';
 
-interface SidebarLinkProps {
-  href: string;
-  icon: React.ReactNode;
-  children: React.ReactNode;
-}
+const SIDEBAR_ORDER = ['dashboard', 'funnel', 'youtube', 'custom-tracking', 'leads', 'comments', 'dm', 'integrations', 'workspace'];
+const SIDEBAR_NAV = SIDEBAR_ORDER.map((id) => NAV.find((entity) => entity.id === id)).filter(
+  (entity): entity is NavEntity => Boolean(entity),
+);
 
-function SidebarLink({ href, icon, children }: SidebarLinkProps) {
+function EntityNav({
+  entity,
+  active,
+  collapsed,
+}: {
+  entity: NavEntity;
+  active: boolean;
+  collapsed: boolean;
+}) {
+  const Icon = entity.icon;
+
   return (
-    <Link 
-      href={href} 
-      className="flex items-center gap-3 px-4 py-3 text-slate-600 hover:text-purple-600 hover:bg-purple-50 rounded-xl transition-all duration-200 font-medium text-sm"
+    <Link
+      href={entity.href}
+      title={entity.label}
+      className={`group/item relative flex h-10 items-center rounded-lg transition-colors ${
+        collapsed ? 'mx-2 justify-center' : 'mx-3 gap-3 px-3'
+      }`}
+      style={{
+        background: active ? 'rgba(255,255,255,0.075)' : 'transparent',
+        color: active ? 'var(--ef-text)' : 'var(--ef-text-faint)',
+      }}
     >
-      {icon}
-      <span>{children}</span>
+      <span
+        className={`absolute top-1/2 -translate-y-1/2 rounded-r-full transition-all duration-200 ${
+          collapsed ? 'left-0' : '-left-3'
+        }`}
+        style={{ height: active ? 18 : 0, width: 3, background: 'var(--ef-accent)' }}
+      />
+      <span
+        className="grid h-5 w-5 shrink-0 place-items-center transition-colors group-hover/item:text-[var(--ef-text)]"
+        style={{ color: active ? 'var(--ef-accent)' : undefined }}
+      >
+        <Icon size={18} />
+      </span>
+      {!collapsed && (
+        <span className="min-w-0 flex-1 truncate text-[13px] font-semibold group-hover/item:text-[var(--ef-text)]">
+          {entity.label}
+        </span>
+      )}
     </Link>
   );
 }
 
-export default function DashboardLayout({
-  children,
+function DashboardSidebar({
+  activeId,
+  collapsed,
+  onToggle,
 }: {
-  children: React.ReactNode;
+  activeId: string;
+  collapsed: boolean;
+  onToggle: () => void;
 }) {
   return (
-    <div className="flex h-screen bg-[#fbfaff]">
-      {/* Sidebar */}
-      <aside className="w-64 border-r border-slate-100 bg-white flex flex-col justify-between">
-        <div className="p-6">
-          {/* Logo */}
-          <div className="flex items-center gap-2 mb-8">
-            <div className="h-9 w-9 bg-purple-600 rounded-xl flex items-center justify-center text-white font-bold text-lg shadow-md shadow-purple-200">
+    <aside
+      className={`shrink-0 overflow-hidden border-r transition-[width] duration-200 ease-out ${
+        collapsed ? 'w-[76px]' : 'w-[304px]'
+      }`}
+      style={{ background: 'var(--ef-bg)', borderColor: 'var(--ef-border)' }}
+    >
+      <div className="flex h-full min-h-0 flex-col">
+        <div
+          className={`flex h-16 shrink-0 items-center gap-3 border-b ${
+            collapsed ? 'justify-center px-2' : 'px-4'
+          }`}
+          style={{ borderColor: 'var(--ef-border)' }}
+        >
+          <Link href="/dashboard" className={`flex min-w-0 items-center gap-3 ${collapsed ? 'justify-center' : 'flex-1'}`}>
+            <div
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[13px] font-bold"
+              style={{ background: 'var(--ef-text)', color: 'var(--ef-bg)' }}
+            >
               1:1
             </div>
-            <div>
-              <span className="font-extrabold text-lg text-slate-900 tracking-tight">TRACK 1ON1</span>
-              <p className="text-[10px] text-slate-400 font-semibold tracking-wider uppercase">Revenue OS</p>
-            </div>
-          </div>
-
-          {/* Navigation Links */}
-          <nav className="space-y-1">
-            <SidebarLink href="/dashboard" icon={<LayoutDashboard size={18} />}>
-              Overview
-            </SidebarLink>
-            <SidebarLink href="/dashboard/journeys" icon={<Map size={18} />}>
-              Customer Journeys
-            </SidebarLink>
-            
-            {/* Phase 2 Intelligence */}
-            <div className="pt-2 mt-2 border-t border-slate-100">
-              <p className="text-xs font-bold text-slate-400 uppercase tracking-wider px-4 py-2">Intelligence</p>
-              <SidebarLink href="/dashboard/attribution" icon={<BarChart3 size={18} />}>
-                Attribution Models
-              </SidebarLink>
-            </div>
-
-            {/* Channels */}
-            <div className="pt-2 mt-2 border-t border-slate-100">
-              <p className="text-xs font-bold text-slate-400 uppercase tracking-wider px-4 py-2">Channels</p>
-              <SidebarLink href="/dashboard/youtube" icon={<Youtube size={18} />}>
-                YouTube Timestamps
-              </SidebarLink>
-              <SidebarLink href="/dashboard/dm-attribution" icon={<MessageSquare size={18} />}>
-                DM Attribution
-              </SidebarLink>
-              <SidebarLink href="/dashboard/reddit" icon={<TrendingUp size={18} />}>
-                Reddit Intelligence
-              </SidebarLink>
-            </div>
-
-            {/* Data */}
-            <div className="pt-2 mt-2 border-t border-slate-100">
-              <p className="text-xs font-bold text-slate-400 uppercase tracking-wider px-4 py-2">Data</p>
-              <SidebarLink href="/dashboard/crm" icon={<Users size={18} />}>
-                Content CRM
-              </SidebarLink>
-            </div>
-          </nav>
+            {!collapsed && (
+              <div className="min-w-0">
+                <div className="truncate text-[15px] font-semibold" style={{ color: 'var(--ef-text)' }}>
+                  Track 1ON1
+                </div>
+                <div className="truncate text-[11px]" style={{ color: 'var(--ef-text-ghost)' }}>
+                  Attribution OS
+                </div>
+              </div>
+            )}
+          </Link>
+          <button
+            onClick={onToggle}
+            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition-colors hover:bg-[var(--ef-card-hover)]"
+            style={{ borderColor: 'var(--ef-border)', background: 'var(--ef-card)', color: 'var(--ef-text-dim)' }}
+          >
+            {collapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
+          </button>
         </div>
 
-        {/* Footer Area with User Profile */}
-        <div className="p-6 border-t border-slate-100 flex items-center justify-between">
-          <div className="flex items-center gap-3">
+        <nav className="min-h-0 flex-1 space-y-1 overflow-y-auto overflow-x-hidden py-4">
+          {SIDEBAR_NAV.map((entity) => (
+            <EntityNav key={entity.id} entity={entity} active={entity.id === activeId} collapsed={collapsed} />
+          ))}
+        </nav>
+
+        {!collapsed && (
+          <div className="mx-3 mb-3 rounded-xl border p-3" style={{ borderColor: 'var(--ef-border)', background: 'var(--ef-card)' }}>
+            <div className="flex items-center gap-2 text-[12px] font-semibold" style={{ color: 'var(--ef-text)' }}>
+              Active workspace
+            </div>
+            <div className="mt-2">
+              <WorkspaceSwitcher />
+            </div>
+          </div>
+        )}
+
+        <div
+          className={`flex h-16 shrink-0 items-center gap-3 border-t ${collapsed ? 'justify-center px-2' : 'px-4'}`}
+          style={{ borderColor: 'var(--ef-border)' }}
+        >
+          <div className="shrink-0">
             <UserButton afterSignOutUrl="/sign-in" />
-            <div className="flex flex-col">
-              <span className="font-semibold text-sm text-slate-800">My Workspace</span>
-              <span className="text-xs text-slate-400">Creator Tier</span>
-            </div>
           </div>
+          {!collapsed && (
+            <>
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-[13px] font-semibold" style={{ color: 'var(--ef-text)' }}>
+                  Account
+                </div>
+                <div className="truncate text-[11px]" style={{ color: 'var(--ef-text-ghost)' }}>
+                  Signed in
+                </div>
+              </div>
+              <button
+                className="flex h-8 w-8 items-center justify-center rounded-lg border transition-colors hover:bg-[var(--ef-card-hover)]"
+                style={{ borderColor: 'var(--ef-border)', color: 'var(--ef-text-dim)' }}
+                title="Help"
+                aria-label="Help"
+              >
+                <LifeBuoy size={15} />
+              </button>
+            </>
+          )}
         </div>
-      </aside>
+      </div>
+    </aside>
+  );
+}
 
-      {/* Main Content Pane */}
-      <div className="flex-1 flex flex-col overflow-hidden">
-        {/* Header */}
-        <header className="h-16 border-b border-slate-100 bg-white px-8 flex items-center justify-between">
-          <h1 className="text-lg font-bold text-slate-800">Dashboard</h1>
-          <div className="flex items-center gap-4">
-            {/* Workspace Simulator Dropdown */}
-            <div className="flex items-center gap-2 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-100 cursor-pointer hover:bg-slate-100 transition-colors">
-              <Database size={14} className="text-slate-400" />
-              <span className="text-xs font-semibold text-slate-600">Acme Creator Inc.</span>
-            </div>
-          </div>
-        </header>
+function TopBar({
+  activeEntity,
+  collapsed,
+  theme,
+  toggleTheme,
+}: {
+  activeEntity: NavEntity;
+  collapsed: boolean;
+  theme: 'light' | 'dark';
+  toggleTheme: () => void;
+}) {
+  const ActiveIcon = activeEntity.icon;
 
-        {/* Dynamic Panel */}
-        <main className="flex-1 overflow-y-auto p-8 bg-[#fbfaff]">
-          {children}
+  return (
+    <header
+      className="flex h-16 shrink-0 items-center gap-4 border-b px-6"
+      style={{ background: 'var(--ef-bg)', borderColor: 'var(--ef-border)' }}
+    >
+      <div className="flex min-w-0 items-center gap-2">
+        <ActiveIcon size={16} style={{ color: 'var(--ef-accent)' }} />
+        <span className="truncate text-[15px] font-semibold" style={{ color: 'var(--ef-text)' }}>
+          {activeEntity.label}
+        </span>
+      </div>
+
+      <div className="flex-1" />
+
+      <button
+        className="hidden items-center gap-2 rounded-lg border px-3 py-1.5 text-sm transition-colors hover:bg-[var(--ef-card-hover)] sm:flex"
+        style={{ borderColor: 'var(--ef-border)', background: 'var(--ef-card)', color: 'var(--ef-text-faint)' }}
+      >
+        <Search size={15} />
+        <span className="text-[12px]">Search</span>
+        <kbd
+          className="rounded border px-1.5 text-[11px]"
+          style={{ borderColor: 'var(--ef-border)', color: 'var(--ef-text-ghost)' }}
+        >
+          /
+        </kbd>
+      </button>
+
+      <button
+        className="relative flex h-9 w-9 items-center justify-center rounded-lg border transition-colors hover:bg-[var(--ef-card-hover)]"
+        style={{ borderColor: 'var(--ef-border)', background: 'var(--ef-card)', color: 'var(--ef-text-dim)' }}
+        aria-label="Notifications"
+        title="Notifications"
+      >
+        <Bell size={16} />
+        <span
+          className="ef-pulse absolute right-2 top-2 h-1.5 w-1.5 rounded-full"
+          style={{ background: 'var(--ef-pos)' }}
+        />
+      </button>
+
+      <button
+        onClick={toggleTheme}
+        aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+        title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
+        className="flex h-9 w-9 items-center justify-center rounded-lg border transition-colors hover:bg-[var(--ef-card-hover)]"
+        style={{ borderColor: 'var(--ef-border)', background: 'var(--ef-card)', color: 'var(--ef-text-dim)' }}
+      >
+        {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+      </button>
+
+      <div className={collapsed ? 'hidden lg:block' : 'hidden'}>
+        <WorkspaceSwitcher />
+      </div>
+    </header>
+  );
+}
+
+function OverviewShell({
+  children,
+  activeEntity,
+  collapsed,
+  onToggle,
+  theme,
+  toggleTheme,
+}: {
+  children: React.ReactNode;
+  activeEntity: NavEntity;
+  collapsed: boolean;
+  onToggle: () => void;
+  theme: 'light' | 'dark';
+  toggleTheme: () => void;
+}) {
+  return (
+    <div className="efferd flex h-screen" style={{ background: 'var(--ef-bg)' }}>
+      <DashboardSidebar activeId={activeEntity.id} collapsed={collapsed} onToggle={onToggle} />
+      <div className="flex flex-1 flex-col overflow-hidden">
+        <TopBar activeEntity={activeEntity} collapsed={collapsed} theme={theme} toggleTheme={toggleTheme} />
+        <main className="flex-1 overflow-y-auto" style={{ background: 'var(--ef-bg)' }}>
+          <WorkspaceProvider>
+            <OnboardingChecklist />
+            {children}
+          </WorkspaceProvider>
         </main>
       </div>
     </div>
+  );
+}
+
+function AppShell({
+  children,
+  activeEntity,
+  collapsed,
+  onToggle,
+  theme,
+  toggleTheme,
+}: {
+  children: React.ReactNode;
+  activeEntity: NavEntity;
+  collapsed: boolean;
+  onToggle: () => void;
+  theme: 'light' | 'dark';
+  toggleTheme: () => void;
+}) {
+  return (
+    <div className="efferd flex h-screen" style={{ background: 'var(--ef-bg)' }}>
+      <DashboardSidebar activeId={activeEntity.id} collapsed={collapsed} onToggle={onToggle} />
+      <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+        <TopBar activeEntity={activeEntity} collapsed={collapsed} theme={theme} toggleTheme={toggleTheme} />
+        <main className="min-h-0 flex-1 overflow-y-auto" style={{ background: 'var(--ef-bg)' }}>
+          <WorkspaceProvider>{children}</WorkspaceProvider>
+        </main>
+      </div>
+    </div>
+  );
+}
+
+export default function DashboardLayout({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const { theme, toggleTheme } = useTheme();
+  const [collapsed, setCollapsed] = React.useState(false);
+
+  const activeEntity = findActiveEntity(pathname);
+  const isOverview = pathname === '/dashboard';
+  const toggleSidebar = () => setCollapsed((value) => !value);
+
+  if (isOverview) {
+    return (
+      <OverviewShell
+        activeEntity={activeEntity}
+        collapsed={collapsed}
+        onToggle={toggleSidebar}
+        theme={theme}
+        toggleTheme={toggleTheme}
+      >
+        {children}
+      </OverviewShell>
+    );
+  }
+
+  return (
+    <AppShell
+      activeEntity={activeEntity}
+      collapsed={collapsed}
+      onToggle={toggleSidebar}
+      theme={theme}
+      toggleTheme={toggleTheme}
+    >
+      {children}
+    </AppShell>
   );
 }

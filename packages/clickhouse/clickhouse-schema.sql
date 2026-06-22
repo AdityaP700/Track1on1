@@ -11,7 +11,10 @@ CREATE TABLE IF NOT EXISTS events (
   event_type     Enum8(
     'page_view'=1, 'click'=2, 'scroll'=3, 'video_play'=4, 'video_pause'=5,
     'video_timestamp_click'=6, 'form_submit'=7, 'dm_sent'=8, 'dm_opened'=9,
-    'dm_clicked'=10, 'call_booked'=11, 'purchase'=12, 'refund'=13
+    'dm_clicked'=10, 'call_booked'=11, 'purchase'=12, 'refund'=13,
+    'watch_time'=14, 'hover'=15, 'exit_intent'=16,
+    'exit_popup_shown'=17, 'exit_popup_dismissed'=18, 'exit_popup_clicked'=19,
+    'email_open'=20, 'email_click'=21, 'email_bounce'=22
   ),
   platform       Enum8(
     'youtube'=1, 'instagram'=2, 'twitter'=3, 'linkedin'=4, 'reddit'=5,
@@ -29,6 +32,21 @@ CREATE TABLE IF NOT EXISTS events (
   subreddit      Nullable(String),
   user_agent     Nullable(String),
   country        LowCardinality(String) DEFAULT 'US',
+  url            Nullable(String),
+  referrer       Nullable(String),
+  page_title     Nullable(String),
+  device_type    Nullable(String),
+  browser        Nullable(String),
+  os             Nullable(String),
+  screen         Nullable(String),
+  element_label  Nullable(String),
+  element_href   Nullable(String),
+  scroll_depth   Nullable(UInt8),
+  watch_seconds  Nullable(UInt32),
+  hover_ms       Nullable(UInt32),
+  provider       Nullable(String),
+  provider_event_id Nullable(String),
+  metadata_json  Nullable(String),
   occurred_at    DateTime64(3)
 ) ENGINE = MergeTree()
 PARTITION BY toYYYYMM(occurred_at)

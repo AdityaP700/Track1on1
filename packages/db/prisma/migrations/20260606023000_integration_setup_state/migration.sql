@@ -1,0 +1,6 @@
+ALTER TABLE "IntegrationConnection"
+  ADD COLUMN IF NOT EXISTS "setupStatus" TEXT NOT NULL DEFAULT 'pending',
+  ADD COLUMN IF NOT EXISTS "setupError" TEXT,
+  ADD COLUMN IF NOT EXISTS "webhookEndpointUrl" TEXT,
+  ADD COLUMN IF NOT EXISTS "providerWebhookId" TEXT,
+  ADD COLUMN IF NOT EXISTS "lastSetupAt" TIMESTAMP(3);

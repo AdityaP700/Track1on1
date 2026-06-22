@@ -93,41 +93,77 @@
 
 /* ── Cards Grid Layout ── */
 .features__container {
-  max-width: 1200px;
+  max-width: 1160px;
   margin: 0 auto;
   padding: 0 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
-.features__grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 20px;
-  width: 100%;
+.features__row { 
+  display: grid; 
+  gap: 16px; 
+}
+.features__row--3 { 
+  grid-template-columns: repeat(3, 1fr); 
+}
+.features__row--2 { 
+  grid-template-columns: 1.6fr 1fr; 
 }
 
 /* ==========================================================================
    ── LIQUID GLASS FEATURE CARDS ──
    ========================================================================== */
 .feat-card {
-  background: rgba(255, 255, 255, 0.40); 
-  backdrop-filter: blur(20px) saturate(160%);
-  -webkit-backdrop-filter: blur(20px) saturate(160%);
-  border: 1px solid rgba(255, 255, 255, 0.50); 
-  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.65); 
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.60); 
+  border-radius: 20px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.02), 
-              0 12px 36px rgba(139, 92, 246, 0.03);
+  cursor: default;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.015), 
+              0 10px 30px rgba(139, 92, 246, 0.025);
   position: relative;
   
   /* ── Hardware Acceleration Hooks ── */
   will-change: transform, opacity;
   transform-style: preserve-3d;
-  transition: border-color 0.3s cubic-bezier(0.25, 1, 0.5, 1), 
-              box-shadow 0.3s cubic-bezier(0.25, 1, 0.5, 1), 
-              background-color 0.3s ease,
-              transform 0.2s cubic-bezier(0.25, 1, 0.5, 1) !important; 
+  /* NOTE: transform is intentionally NOT transitioned here — framer-motion
+     owns transform (reveal / hover lift / pointer tilt) via spring physics. */
+  transition: border-color 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+              background-color 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Inner parallax wrapper for the demo window */
+.feat-anim-parallax {
+  width: 100%;
+  height: 100%;
+  will-change: transform;
+}
+
+/* Unique background highlights / focal gradients for each card */
+.feat-card[style*="translateY"]:nth-of-type(1)::after,
+.feat-card:nth-of-type(1)::after {
+  content: "";
+  position: absolute;
+  bottom: 0; right: 0;
+  width: 120px; height: 120px;
+  background: radial-gradient(circle, rgba(139, 92, 246, 0.04) 0%, transparent 70%);
+  pointer-events: none;
+}
+.feat-card[style*="translateY"]:nth-of-type(2)::after,
+.feat-card:nth-of-type(2)::after {
+  content: "";
+  position: absolute;
+  bottom: 0; right: 0;
+  width: 120px; height: 120px;
+  background: radial-gradient(circle, rgba(16, 185, 129, 0.03) 0%, transparent 70%);
+  pointer-events: none;
 }
 
 /* Inner light-reflection gloss overlay */
@@ -136,9 +172,9 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  border-radius: 24px;
+  border-radius: 20px;
   padding: 1px;
-  background: linear-gradient(135deg, rgba(255,255,255,0.6) 0%, transparent 40%, rgba(139,92,246,0.08) 100%);
+  background: linear-gradient(135deg, rgba(255,255,255,0.7) 0%, transparent 40%, rgba(139,92,246,0.06) 100%);
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
@@ -147,32 +183,33 @@
 }
 
 .feat-card:hover {
-  transform: translateY(-5px) scale(1.01) !important;
-  border-color: rgba(139, 92, 246, 0.35);
-  background: rgba(255, 255, 255, 0.52);
-  box-shadow: 0 16px 44px rgba(139, 92, 246, 0.10), 
-              0 4px 12px rgba(0, 0, 0, 0.02);
+  /* lift handled by framer-motion whileHover; CSS only restyles surface */
+  border-color: rgba(139, 92, 246, 0.32);
+  background: rgba(255, 255, 255, 0.82);
+  box-shadow: 0 16px 40px rgba(139, 92, 246, 0.08),
+              0 2px 8px rgba(0, 0, 0, 0.01);
 }
 
-/* Icon Badge Container Area */
-.feat-card__icon-wrap {
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
-  background: var(--purple-50);
-  border: 1px solid var(--purple-100);
+/* Snug visual headers with reduced empty space */
+.feat-card__img-wrap {
+  width: 100%;
+  height: 180px;
+  overflow: hidden;
+  background: linear-gradient(180deg, rgba(243, 239, 255, 0.3) 0%, rgba(255, 255, 255, 0.05) 100%);
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-top: 24px;
-  margin-left: 24px;
-  font-size: 24px;
-  box-shadow: inset 0 2px 4px rgba(255,255,255,0.8);
+  position: relative;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.03);
 }
 
-/* Text Body Content */
+.feat-card--wide .feat-card__img-wrap { 
+  height: 200px; 
+}
+
+/* Text Body Content with tighter spacing and clear hierarchy */
 .feat-card__body { 
-  padding: 18px 24px 24px; 
+  padding: 18px 22px 20px; 
   display: flex;
   flex-direction: column;
   flex-grow: 1;
@@ -183,43 +220,24 @@
   font-weight: 700;
   color: var(--text);
   letter-spacing: -0.02em;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 
 .feat-card__desc {
   font-size: 13px;
-  font-weight: 400;
-  color: var(--text-3);
-  line-height: 1.6;
+  font-weight: 500;
+  color: var(--text-2); /* Increased contrast */
+  line-height: 1.55;
   letter-spacing: -0.01em;
-  flex-grow: 1;
-}
-
-.feat-card__link {
-  margin-top: 16px;
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--purple-600);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  transition: transform 0.2s ease;
-}
-
-.feat-card:hover .feat-card__link {
-  transform: translateX(4px);
-  color: var(--purple-700);
 }
 
 /* ==========================================================================
    ── RESPONSIVE RESPONDERS ──
    ========================================================================== */
 @media (max-width: 900px) {
-  .features__grid {
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  }
+  .features__row--3 { grid-template-columns: 1fr 1fr; }
+  .features__row--2 { grid-template-columns: 1fr; }
+  .feat-card--wide .feat-card__img-wrap { height: 200px; } 
 }
 
 @media (max-width: 600px) {
@@ -227,16 +245,15 @@
     padding-top: 40px;
     padding-bottom: 48px;
   }
-  .features__grid {
-    grid-template-columns: 1fr;
-  }
+  .features__row--3 { grid-template-columns: 1fr; }
   .features__arch-wrap { 
     height: 80px; 
     margin-bottom: 24px;
   }
   
+  /* Adjusted mobile safety target transform anchors */
   .features--visible .features__arch-img {
     transform: translate(-50%, -54%) scale(1);
   }
-  .feat-card__body { padding: 18px 20px 20px; }
+  .feat-card__body { padding: 20px 22px 24px; }
 }

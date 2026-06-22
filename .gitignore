@@ -58,3 +58,9 @@ Thumbs.db
 # Sensitive files (auto-detected)
 node_modules
 
+# Local artifacts / scratch (not for repo)
+.codex-runlogs/
+*.mp4
+copiedfromsource.html
+video.html
+

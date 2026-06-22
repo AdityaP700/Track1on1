@@ -5,48 +5,35 @@ import "./Steps.css";
 const STEPS = [
   {
     num: "01",
-    tag: "Content View",
-    title: "Anonymous Impression",
-    desc: "A creator publishes content across YouTube, Instagram, X, or LinkedIn with an organic call-to-action (CTA).",
+    tag: "Setup",
+    title: "Connect Your Accounts",
+    desc: "Link your YouTube, Instagram, and Twitter in one click. Track 1on1 scans your videos, reels, and posts and deploys Smart Links automatically. No developer needed, no code, no setup headache.",
   },
   {
     num: "02",
-    tag: "Engagement",
-    title: "Comments & Keywords",
-    desc: "The viewer comments a trigger keyword (e.g. 'GROWTH') or replies to the post, expressing high intent.",
+    tag: "Smart Links",
+    title: "Smart Links Deploy Instantly",
+    desc: "The moment you connect, Track 1on1 attaches a Smart Link to every post across every platform — automatically. When someone clicks, we follow that exact visitor through your page, your video, and your checkout.",
   },
   {
     num: "03",
-    tag: "Conversation",
-    title: "Conversational Auto-DM",
-    desc: "Our engine instantly triggers a DM conversation on Instagram/X/LinkedIn, delivering a tracked SmartLink.",
+    tag: "Visitor Intelligence",
+    title: "Watch How Visitors Behave",
+    desc: "See how far people scroll, how long they stay, and whether they watched your sales video or just closed the tab. See the exact minute in your YouTube video where people paused and clicked the link to your page.",
   },
   {
     num: "04",
-    tag: "Click",
-    title: "SmartLink Identity Resolve",
-    desc: "The visitor clicks the link. We resolve fingerprints, cookies, and context, redirecting them in under 50ms.",
+    tag: "Revenue Attribution",
+    title: "See Which Post Made You Money",
+    desc: "Every time someone buys your course, Track 1on1 shows you exactly which Instagram reel, YouTube video, or tweet sent them to you. No more guessing which content is actually working.",
   },
   {
     num: "05",
-    tag: "Lead",
-    title: "Identity Stitching Graph",
-    desc: "The visitor submits an email. Our identity graph stitches cookie/fingerprint IDs to a single Canonical Profile.",
-  },
-  {
-    num: "06",
-    tag: "Call",
-    title: "Booked Call Tracking",
-    desc: "The lead books a strategy call (Calendly/Cal). Track 1ON1 maps the booking back to the original source content.",
-  },
-  {
-    num: "07",
-    tag: "Sale & Revenue",
-    title: "Attribution Complete ($$$)",
-    desc: "Stripe alerts a sale. Our multi-touch engine splits the revenue mathematically across all contributing content.",
+    tag: "Growth",
+    title: "Spy, Optimize & Scale",
+    desc: "Type in any competitor's YouTube, Instagram, or Twitter account and see which of their posts get the most engagement — then get a ready-made content outline to create your own version. Stop guessing what to post next.",
   },
 ];
-
 
 export default function Steps() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -87,10 +74,6 @@ export default function Steps() {
     <section className="steps glass-bg" id="how-it-works" ref={sectionRef}>
 
       {/* Section header */}
-      <div className="steps__head">
-        <span className="steps__section-label">Attribution Pipeline</span>
-        <h2 className="steps__section-title">How Track 1ON1 Attributes Sales</h2>
-      </div>
 
       <div className="steps__container" ref={containerRef}>
 

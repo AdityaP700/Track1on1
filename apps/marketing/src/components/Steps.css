@@ -59,12 +59,11 @@
 .steps__track-fill {
   position: absolute;
   inset: 0;
-  background: linear-gradient(to bottom, var(--purple-400) 0%, var(--purple-600) 50%, #10B981 100%);
+  background: linear-gradient(to bottom, var(--purple-400) 0%, var(--purple-600) 100%);
   transform-origin: top center;
   transform: scaleY(0);
   border-radius: 2px;
   transition: transform 0.12s linear;
-  box-shadow: 0 0 12px var(--purple-500), 0 0 20px #10B981;
 }
 
 /* ── Step row ── */

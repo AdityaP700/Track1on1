@@ -9,7 +9,7 @@ const isPublicRoute = createRouteMatcher([
   '/sign-up(.*)'
 ]);
 
-export default clerkMiddleware(async (auth, request) => {
+const protectedMiddleware = clerkMiddleware(async (auth, request) => {
   if (!isPublicRoute(request)) {
     const { userId } = await auth();
 
@@ -18,6 +18,12 @@ export default clerkMiddleware(async (auth, request) => {
     }
   }
 });
+
+function devMiddleware() {
+  return NextResponse.next();
+}
+
+export default process.env.NODE_ENV === 'development' ? devMiddleware : protectedMiddleware;
 
 export const config = {
   matcher: [

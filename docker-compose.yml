@@ -58,7 +58,7 @@ services:
     environment:
       CLICKHOUSE_DB: track1on1
       CLICKHOUSE_USER: default
-      CLICKHOUSE_PASSWORD: ""
+      CLICKHOUSE_PASSWORD: track1on1_clickhouse_password
     ports:
       - "8123:8123"  # HTTP
       - "9000:9000"  # Native

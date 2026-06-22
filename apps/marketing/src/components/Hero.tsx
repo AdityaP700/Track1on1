@@ -1,49 +1,35 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { LiquidButton } from "./ui/liquid-glass-button";
-import JourneyMap from "./JourneyMap";
 import "./Hero.css";
 
 const ICON_SRC = "/assets/diamond-icon.png";
 
 export default function Hero() {
   const [iconError, setIconError] = useState(false);
-  const [revenue, setRevenue] = useState(4198245.20);
-
-  // Live counter simulation ticking up randomly
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setRevenue((prev) => prev + parseFloat((Math.random() * 12 + 1.5).toFixed(2)));
-    }, 2800);
-    return () => clearInterval(timer);
-  }, []);
-
-  const formatRevenue = (val: number) => {
-    return val.toLocaleString("en-US", {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    });
-  };
 
   return (
     <section className="hero glass-bg">
       {/* Purple ambient blobs */}
-      <div className="hero__blob" aria-hidden="true" />
+      <div className="hero__blob"  aria-hidden="true" />
       <div className="hero__blob-2" aria-hidden="true" />
 
       <div className="hero__layout">
-        {/* ── Left: text content ── */}
+
+        
+
+        {/* ── Right: content ── */}
         <div className="hero__content">
           {/* Badge */}
           <div className="hero__badge">
             <span className="hero__badge-new">New</span>
-            <span className="hero__badge-label">Revenue Intelligence OS</span>
+            <span className="hero__badge-label">Business Intelligence</span>
           </div>
 
           {/* Headline */}
           <h1 className="hero__title">
-            The Revenue
+            See Exactly Which
             <br />
-            <em>Intelligence OS</em>
+            <em>Posts</em> are
             <span className="hero__inline-icon">
               {!iconError ? (
                 <img
@@ -55,14 +41,16 @@ export default function Hero() {
                 <span className="hero__inline-icon-fallback">◆</span>
               )}
             </span>
+            Making
             <br />
-            for Creator Brands
+            you <em>Money</em>
           </h1>
 
           {/* Subtext */}
           <p className="hero__sub">
-            Stop posting blind. Track 1ON1 connects every sale back to the content that caused it
-            across YouTube, Instagram, X, and Reddit.
+            Stop posting blind. Track 1on1 connects every sale back to the content that caused it
+            <br />
+            across YouTube, Instagram, and Twitter. 
           </p>
 
           {/* Buttons */}
@@ -75,41 +63,30 @@ export default function Hero() {
             >
               Join Waitlist<span style={{ display:'inline-block', transform:'rotate(-45deg)', fontSize:'16px' }}>↗</span>
             </LiquidButton>
-            <a 
-              href="#pillar-showcase" 
-              className="btn-outline"
-              onClick={(e) => {
-                e.preventDefault();
-                document.getElementById('pillar-showcase')?.scrollIntoView({ behavior: 'smooth' });
-              }}
-            >
-              See Live Demo
+            <a href="#pricing" className="btn-outline">
+              See Our Pricing
             </a>
           </div>
 
-          {/* Trust row with live counter */}
+          {/* Trust row */}
           <div className="hero__trust">
-            <div className="hero__counter">
-              <span className="hero__counter-label">Attributed Revenue Tracked:</span>
-              <span className="hero__counter-value">${formatRevenue(revenue)}</span>
-            </div>
+            <span className="hero__trust-label">Trusted by thousands</span>
             <div className="hero__trust-stars">
               <div className="hero__stars">
                 {[1,2,3,4,5].map((i) => (
                   <span key={i} className="hero__star">★</span>
                 ))}
               </div>
-              <span className="hero__trust-score">4.9/5 Trust Score</span>
+              <span className="hero__trust-score">4.9</span>
             </div>
           </div>
         </div>
+        {/* ── Left: hero image ── */}
+        {/* <div className="hidden md:block hero__image-col" aria-hidden="true">
+          <img src="/assets/hero.png" alt="" className="hero__img" />
+        </div> */}
 
-        {/* ── Right: Journey Map visualizer ── */}
-        <div className="hero__visual">
-          <JourneyMap />
-        </div>
       </div>
     </section>
   );
 }
-

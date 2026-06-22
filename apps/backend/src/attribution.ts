@@ -138,6 +138,9 @@ export function attributePositionBased(
   revenueUsd: number,
 ): Map<string, number> {
   const allocation = new Map<string, number>();
+  const addCredit = (contentId: string, amount: number) => {
+    allocation.set(contentId, (allocation.get(contentId) ?? 0) + amount);
+  };
 
   if (touches.length === 0) return allocation;
 
@@ -145,11 +148,11 @@ export function attributePositionBased(
 
   if (sortedTouches.length === 1) {
     // Only one touch: 100% to that touch
-    allocation.set(sortedTouches[0].contentId, revenueUsd);
+    addCredit(sortedTouches[0].contentId, revenueUsd);
   } else if (sortedTouches.length === 2) {
     // Two touches: 50% each
-    allocation.set(sortedTouches[0].contentId, revenueUsd * 0.5);
-    allocation.set(sortedTouches[1].contentId, revenueUsd * 0.5);
+    addCredit(sortedTouches[0].contentId, revenueUsd * 0.5);
+    addCredit(sortedTouches[1].contentId, revenueUsd * 0.5);
   } else {
     // 3+ touches: 40% first + 40% last + 20% distributed among middle
     const firstTouch = sortedTouches[0];
@@ -161,12 +164,11 @@ export function attributePositionBased(
     const middleCredit = revenueUsd * 0.2;
     const creditPerMiddle = middleCredit / middleTouches.length;
 
-    allocation.set(firstTouch.contentId, firstCredit);
-    allocation.set(lastTouch.contentId, lastCredit);
+    addCredit(firstTouch.contentId, firstCredit);
+    addCredit(lastTouch.contentId, lastCredit);
 
     for (const touch of middleTouches) {
-      const current = allocation.get(touch.contentId) ?? 0;
-      allocation.set(touch.contentId, current + creditPerMiddle);
+      addCredit(touch.contentId, creditPerMiddle);
     }
   }
 

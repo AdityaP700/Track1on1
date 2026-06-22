@@ -1,337 +1,135 @@
 import { PrismaClient } from '@prisma/client';
-import { Decimal } from '@prisma/client/runtime/library';
 
 const prisma = new PrismaClient();
 
-async function main() {
-  console.log('🌱 Seeding Track 1ON1 database with sample data...');
+const realYouTubeSources = [
+  {
+    platformId: 'UCUyDOdBWhC1MCxEjC46d-zw',
+    displayName: 'Alex Hormozi',
+  },
+  {
+    platformId: 'UCcefcZRL2oaA_uBNeo5UOWg',
+    displayName: 'Y Combinator',
+  },
+  {
+    platformId: 'UC_MvaiC2SRo1EUDVpuF62SQ',
+    displayName: 'Consulting Business School',
+  },
+];
 
-  // 1. Create Workspace
-  const workspace = await prisma.workspace.upsert({
-    where: { slug: 'acme' },
-    update: {},
-    create: {
-      name: 'Acme Creator Inc.',
+const realYouTubeVideos = [
+  {
+    externalId: 'VSoyTVWfAsw',
+    title: 'How To Price To Make The Most Money',
+    description: 'Real public YouTube video used for local YouTube sync testing.',
+    url: 'https://youtube.com/watch?v=VSoyTVWfAsw',
+    thumbnailUrl: 'https://i.ytimg.com/vi/VSoyTVWfAsw/hqdefault.jpg',
+    durationSec: 58,
+    viewCount: 404249,
+    likeCount: 28963,
+    commentCount: 178,
+    channelTitle: 'Alex Hormozi',
+    publishedAt: new Date('2024-09-08T01:30:14Z'),
+  },
+  {
+    externalId: '4hjiRmgmHiU',
+    title: 'How To Price For B2B | Startup School',
+    description: 'Real public YouTube video used for local YouTube sync testing.',
+    url: 'https://youtube.com/watch?v=4hjiRmgmHiU',
+    thumbnailUrl: 'https://i.ytimg.com/vi/4hjiRmgmHiU/hqdefault.jpg',
+    durationSec: 1066,
+    viewCount: 143970,
+    likeCount: 4371,
+    commentCount: 95,
+    channelTitle: 'Y Combinator',
+    publishedAt: new Date('2024-07-25T17:00:04Z'),
+  },
+  {
+    externalId: 'FTCzCcP-W5M',
+    title: 'Starting a Consulting Business? Focus on these 3 Things',
+    description: 'Real public YouTube video used for local YouTube sync testing.',
+    url: 'https://youtube.com/watch?v=FTCzCcP-W5M',
+    thumbnailUrl: 'https://i.ytimg.com/vi/FTCzCcP-W5M/hqdefault.jpg',
+    durationSec: 801,
+    viewCount: 180161,
+    likeCount: 5533,
+    commentCount: 236,
+    channelTitle: 'Consulting Business School',
+    publishedAt: new Date('2020-07-07T08:02:37Z'),
+  },
+];
+
+async function clearWorkspaceData() {
+  await prisma.leadActivity.deleteMany();
+  await prisma.leadVerification.deleteMany();
+  await prisma.leadListMember.deleteMany();
+  await prisma.leadList.deleteMany();
+  await prisma.buyerDetectionProfile.deleteMany();
+  await prisma.buyerDetectionAnalysis.deleteMany();
+  await prisma.buyerDetectionCache.deleteMany();
+  await prisma.youTubeComment.deleteMany();
+  await prisma.youTubeSyncState.deleteMany();
+  await prisma.contentAttribution.deleteMany();
+  await prisma.contentScore.deleteMany();
+  await prisma.attributionRun.deleteMany();
+  await prisma.dMKeyword.deleteMany();
+  await prisma.dMCampaign.deleteMany();
+  await prisma.conversionTouch.deleteMany();
+  await prisma.conversion.deleteMany();
+  await prisma.journey.deleteMany();
+  await prisma.customer.deleteMany();
+  await prisma.identityNode.deleteMany();
+  await prisma.visitor.deleteMany();
+  await prisma.smartLink.deleteMany();
+  await prisma.content.deleteMany();
+  await prisma.contentSource.deleteMany();
+  await prisma.member.deleteMany();
+  await prisma.user.deleteMany();
+  await prisma.workspace.deleteMany();
+}
+
+async function main() {
+  console.log('Seeding Track 1on1 with real YouTube-only starter data...');
+  await clearWorkspaceData();
+
+  const workspace = await prisma.workspace.create({
+    data: {
+      name: 'Track 1on1 Workspace',
       slug: 'acme',
     },
   });
 
-  console.log(`✓ Workspace created: ${workspace.name}`);
-
-  // 2. Create Content Sources
-  const ytSource = await prisma.contentSource.upsert({
-    where: {
-      workspaceId_platform_platformId: {
+  for (const source of realYouTubeSources) {
+    await prisma.contentSource.create({
+      data: {
         workspaceId: workspace.id,
         platform: 'YOUTUBE',
-        platformId: 'UCacme123',
+        platformId: source.platformId,
+        displayName: source.displayName,
       },
-    },
-    update: {},
-    create: {
-      workspaceId: workspace.id,
-      platform: 'YOUTUBE',
-      platformId: 'UCacme123',
-      displayName: 'Acme YouTube Channel',
-    },
-  });
+    });
+  }
 
-  const igSource = await prisma.contentSource.create({
-    data: {
-      workspaceId: workspace.id,
-      platform: 'INSTAGRAM',
-      platformId: 'acmecreator',
-      displayName: 'Acme Creator Instagram',
-    },
-  });
-
-  const redditSource = await prisma.contentSource.create({
-    data: {
-      workspaceId: workspace.id,
-      platform: 'REDDIT',
-      platformId: 'acme_creator',
-      displayName: 'Acme Reddit Account',
-    },
-  });
-
-  console.log(`✓ Content sources created (YouTube, Instagram, Reddit)`);
-
-  // 3. Create Content Items
-  const video1 = await prisma.content.create({
-    data: {
-      workspaceId: workspace.id,
-      platform: 'YOUTUBE',
-      externalId: 'vid_101',
-      title: 'How I Built My Agency to $50k/mo',
-      url: 'https://youtube.com/watch?v=vid_101',
-      publishedAt: new Date('2026-05-01T12:00:00Z'),
-    },
-  });
-
-  const video2 = await prisma.content.create({
-    data: {
-      workspaceId: workspace.id,
-      platform: 'YOUTUBE',
-      externalId: 'vid_102',
-      title: '10 Automations That Save 20 Hours',
-      url: 'https://youtube.com/watch?v=vid_102',
-      publishedAt: new Date('2026-05-08T12:00:00Z'),
-    },
-  });
-
-  const igPost = await prisma.content.create({
-    data: {
-      workspaceId: workspace.id,
-      platform: 'INSTAGRAM',
-      externalId: 'post_202',
-      title: 'Workflow automation setup',
-      url: 'https://instagram.com/acmecreator/p/post_202',
-      publishedAt: new Date('2026-05-03T12:00:00Z'),
-    },
-  });
-
-  console.log(`✓ Content items created (2 videos, 1 Instagram post)`);
-
-  // 4. Create SmartLinks
-  const smartLink1 = await prisma.smartLink.create({
-    data: {
-      workspaceId: workspace.id,
-      contentId: video1.id,
-      slug: 'l/acme/agency-guide',
-      destination: 'https://acme.com/guide-pdf',
-    },
-  });
-
-  const smartLink2 = await prisma.smartLink.create({
-    data: {
-      workspaceId: workspace.id,
-      contentId: video2.id,
-      slug: 'l/acme/automations',
-      destination: 'https://acme.com/automation-course',
-    },
-  });
-
-  const smartLink3 = await prisma.smartLink.create({
-    data: {
-      workspaceId: workspace.id,
-      contentId: igPost.id,
-      slug: 'l/acme/workflow-checklist',
-      destination: 'https://acme.com/workflow-checklist',
-    },
-  });
-
-  console.log(`✓ SmartLinks deployed (3 links created)`);
-
-  // 5. Create DM Campaigns
-  const dmCampaign1 = await prisma.dMCampaign.create({
-    data: {
-      workspaceId: workspace.id,
-      platform: 'INSTAGRAM',
-      name: 'Insta Reels Checklist',
-      isActive: true,
-      keywords: {
-        create: [
-          {
-            keyword: 'guide',
-            replyMessage: 'Hey! Here is the workflow checklist guide you requested.',
-            linkAttached: smartLink1.id,
-          },
-          {
-            keyword: 'scale',
-            replyMessage: 'Ready to scale? Check out our scaling checklist.',
-            linkAttached: smartLink3.id,
-          },
-        ],
+  for (const video of realYouTubeVideos) {
+    await prisma.content.create({
+      data: {
+        workspaceId: workspace.id,
+        platform: 'YOUTUBE',
+        ...video,
       },
-    },
-  });
+    });
+  }
 
-  const dmCampaign2 = await prisma.dMCampaign.create({
-    data: {
-      workspaceId: workspace.id,
-      platform: 'TWITTER',
-      name: 'Twitter Giveaway Training',
-      isActive: true,
-      keywords: {
-        create: [
-          {
-            keyword: 'training',
-            replyMessage: 'Thanks for entering! Here is the training guide.',
-            linkAttached: smartLink1.id,
-          },
-        ],
-      },
-    },
-  });
-
-  console.log(`✓ DM Campaigns created (Instagram + Twitter)`);
-
-  // 6. Create Visitors with Identity Stitching
-  const visitor1 = await prisma.visitor.create({
-    data: {
-      workspaceId: workspace.id,
-      identityNodes: {
-        create: [
-          { type: 'COOKIE', value: 'cookie_alex_123' },
-          { type: 'EMAIL', value: 'alex.rivera@gmail.com' },
-          { type: 'STRIPE_CUST_ID', value: 'cust_alex_001' },
-        ],
-      },
-    },
-  });
-
-  const visitor2 = await prisma.visitor.create({
-    data: {
-      workspaceId: workspace.id,
-      identityNodes: {
-        create: [
-          { type: 'COOKIE', value: 'cookie_sarah_456' },
-          { type: 'EMAIL', value: 'sarah@nocodeflow.co' },
-          { type: 'X_USERNAME', value: 'sarah_nocodeflow' },
-        ],
-      },
-    },
-  });
-
-  const visitor3 = await prisma.visitor.create({
-    data: {
-      workspaceId: workspace.id,
-      identityNodes: {
-        create: [
-          { type: 'COOKIE', value: 'cookie_marcus_789' },
-          { type: 'EMAIL', value: 'marcus@millerdigital.com' },
-          { type: 'STRIPE_CUST_ID', value: 'cust_marcus_002' },
-        ],
-      },
-    },
-  });
-
-  console.log(`✓ Visitors created with identity stitching (3 resolved customers)`);
-
-  // 7. Create Journeys & Conversions
-  const journey1 = await prisma.journey.create({
-    data: {
-      visitorId: visitor1.id,
-      conversions: {
-        create: [
-          {
-            eventType: 'purchase',
-            revenueUsd: new Decimal('2500.00'),
-            currency: 'USD',
-          },
-        ],
-      },
-    },
-  });
-
-  const journey2 = await prisma.journey.create({
-    data: {
-      visitorId: visitor2.id,
-      conversions: {
-        create: [
-          {
-            eventType: 'purchase',
-            revenueUsd: new Decimal('1200.00'),
-            currency: 'USD',
-          },
-        ],
-      },
-    },
-  });
-
-  const journey3 = await prisma.journey.create({
-    data: {
-      visitorId: visitor3.id,
-      conversions: {
-        create: [
-          {
-            eventType: 'purchase',
-            revenueUsd: new Decimal('4900.00'),
-            currency: 'USD',
-          },
-        ],
-      },
-    },
-  });
-
-  console.log(`✓ Journeys & Conversions created (3 customer journeys with revenue)`);
-
-  // 8. Create Customers
-  const customer1 = await prisma.customer.create({
-    data: {
-      workspaceId: workspace.id,
-      visitorId: visitor1.id,
-      email: 'alex.rivera@gmail.com',
-      name: 'Alex Rivera',
-      ltvUsd: new Decimal('2500.00'),
-    },
-  });
-
-  const customer2 = await prisma.customer.create({
-    data: {
-      workspaceId: workspace.id,
-      visitorId: visitor2.id,
-      email: 'sarah@nocodeflow.co',
-      name: 'Sarah Chen',
-      ltvUsd: new Decimal('1200.00'),
-    },
-  });
-
-  const customer3 = await prisma.customer.create({
-    data: {
-      workspaceId: workspace.id,
-      visitorId: visitor3.id,
-      email: 'marcus@millerdigital.com',
-      name: 'Marcus Miller',
-      ltvUsd: new Decimal('4900.00'),
-    },
-  });
-
-  console.log(`✓ Customers created (3 customer profiles with LTV)`);
-
-  // 9. Create Content Attribution Records
-  await prisma.contentAttribution.create({
-    data: {
-      contentId: video1.id,
-      attributionRunId: 'run_001',
-      modelType: 'FIRST_TOUCH',
-      revenueUsd: new Decimal('9300.00'),
-    },
-  });
-
-  await prisma.contentAttribution.create({
-    data: {
-      contentId: video2.id,
-      attributionRunId: 'run_001',
-      modelType: 'FIRST_TOUCH',
-      revenueUsd: new Decimal('4100.00'),
-    },
-  });
-
-  await prisma.contentAttribution.create({
-    data: {
-      contentId: igPost.id,
-      attributionRunId: 'run_001',
-      modelType: 'FIRST_TOUCH',
-      revenueUsd: new Decimal('14200.00'),
-    },
-  });
-
-  console.log(`✓ Content Attribution records created (multiple attribution models)`);
-
-  console.log('\n✅ Database seeding complete!');
-  console.log(`\nWorkspace: ${workspace.slug} (${workspace.id})`);
-  console.log(`Visitors: 3 (with identity stitching)`);
-  console.log(`Journeys: 3 (with conversions)`);
-  console.log(`Customers: 3 (with LTV scoring)`);
-  console.log(`Content: 3 items (YouTube + Instagram)`);
-  console.log(`SmartLinks: 3 deployed`);
-  console.log(`DM Campaigns: 2 active`);
+  console.log('Seed complete.');
+  console.log(`Workspace: ${workspace.slug} (${workspace.id})`);
+  console.log(`YouTube sources: ${realYouTubeSources.length}`);
+  console.log(`Tracked videos: ${realYouTubeVideos.length}`);
+  console.log('No fake customers, purchases, attribution, DM campaigns, or buyer comments were created.');
 }
 
 main()
-  .catch((e) => {
-    console.error('❌ Seeding failed:', e);
+  .catch((error) => {
+    console.error('Seeding failed:', error);
     process.exit(1);
   })
   .finally(async () => {

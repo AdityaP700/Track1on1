@@ -1,26 +1,1219 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --app-bg: #f4f8f7;
+  --app-panel: #ffffff;
+  --app-panel-soft: #edf5f3;
+  --app-border: #d8e5e2;
+  --app-text: #10201d;
+  --app-muted: #667a75;
+  --app-primary: #197c73;
+  --app-primary-strong: #124f4b;
+  --app-primary-soft: #d2f8eb;
+  --app-accent: #3557a6;
+  --app-accent-soft: #e3eafa;
+  --app-success: #15835b;
+  --app-success-soft: #daf7e9;
+  --app-warning: #b56a12;
+  --app-warning-soft: #fff0d6;
+  --app-danger: #b84242;
+  --app-danger-soft: #fde2e2;
+  --app-info: #286f9f;
+  --app-info-soft: #dceef8;
+  --background: oklch(0.9821 0 0);
+  --foreground: oklch(0.3485 0 0);
+  --card: oklch(1.0000 0 0);
+  --card-foreground: oklch(0.3485 0 0);
+  --popover: oklch(1.0000 0 0);
+  --popover-foreground: oklch(0.3485 0 0);
+  --primary: oklch(0.4891 0 0);
+  --primary-foreground: oklch(0.9551 0 0);
+  --secondary: oklch(0.9006 0 0);
+  --secondary-foreground: oklch(0.3485 0 0);
+  --muted: oklch(0.9158 0 0);
+  --muted-foreground: oklch(0.4313 0 0);
+  --accent: oklch(0.9354 0.0456 94.8549);
+  --accent-foreground: oklch(0.4015 0.0436 37.9587);
+  --destructive: oklch(0.6627 0.0978 20.0041);
+  --border: oklch(0.5538 0.0025 17.2320);
+  --input: oklch(1.0000 0 0);
+  --ring: oklch(0.7058 0 0);
+  --chart-1: oklch(0.3211 0 0);
+  --chart-2: oklch(0.4495 0 0);
+  --chart-3: oklch(0.5693 0 0);
+  --chart-4: oklch(0.6830 0 0);
+  --chart-5: oklch(0.7921 0 0);
+  --radius: 0.625rem;
+  --sidebar: oklch(0.9551 0 0);
+  --sidebar-foreground: oklch(0.3485 0 0);
+  --sidebar-primary: oklch(0.4891 0 0);
+  --sidebar-primary-foreground: oklch(0.9551 0 0);
+  --sidebar-accent: oklch(0.9354 0.0456 94.8549);
+  --sidebar-accent-foreground: oklch(0.4015 0.0436 37.9587);
+  --sidebar-border: oklch(0.8078 0 0);
+  --sidebar-ring: oklch(0.7058 0 0);
+  --destructive-foreground: oklch(1.0000 0 0);
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-serif: "Times New Roman", Times, serif;
+  --font-mono: "Courier New", Courier, monospace;
+  --shadow-color: #000000;
+  --shadow-opacity: 0.03;
+  --shadow-blur: 5px;
+  --shadow-spread: 0px;
+  --shadow-offset-x: 1px;
+  --shadow-offset-y: 4px;
+  --letter-spacing: 0.5px;
+  --spacing: 0.25rem;
+  --shadow-2xs: 1px 4px 5px 0px hsl(0 0% 0% / 0.01);
+  --shadow-xs: 1px 4px 5px 0px hsl(0 0% 0% / 0.01);
+  --shadow-sm: 1px 4px 5px 0px hsl(0 0% 0% / 0.03), 1px 1px 2px -1px hsl(0 0% 0% / 0.03);
+  --shadow: 1px 4px 5px 0px hsl(0 0% 0% / 0.03), 1px 1px 2px -1px hsl(0 0% 0% / 0.03);
+  --shadow-md: 1px 4px 5px 0px hsl(0 0% 0% / 0.03), 1px 2px 4px -1px hsl(0 0% 0% / 0.03);
+  --shadow-lg: 1px 4px 5px 0px hsl(0 0% 0% / 0.03), 1px 4px 6px -1px hsl(0 0% 0% / 0.03);
+  --shadow-xl: 1px 4px 5px 0px hsl(0 0% 0% / 0.03), 1px 8px 10px -1px hsl(0 0% 0% / 0.03);
+  --shadow-2xl: 1px 4px 5px 0px hsl(0 0% 0% / 0.07);
+  --tracking-normal: 0.5px;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--app-bg);
+  --color-foreground: var(--app-text);
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: "Fira Code", "Courier New", monospace;
+  --font-heading: var(--font-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+  --font-serif: Georgia, serif;
+  --radius: 0.625rem;
+  --tracking-tighter: calc(var(--tracking-normal) - 0.05em);
+  --tracking-tight: calc(var(--tracking-normal) - 0.025em);
+  --tracking-wide: calc(var(--tracking-normal) + 0.025em);
+  --tracking-wider: calc(var(--tracking-normal) + 0.05em);
+  --tracking-widest: calc(var(--tracking-normal) + 0.1em);
+  --tracking-normal: var(--tracking-normal);
+  --shadow-2xl: var(--shadow-2xl);
+  --shadow-xl: var(--shadow-xl);
+  --shadow-lg: var(--shadow-lg);
+  --shadow-md: var(--shadow-md);
+  --shadow: var(--shadow);
+  --shadow-sm: var(--shadow-sm);
+  --shadow-xs: var(--shadow-xs);
+  --shadow-2xs: var(--shadow-2xs);
+  --spacing: var(--spacing);
+  --letter-spacing: var(--letter-spacing);
+  --shadow-offset-y: var(--shadow-offset-y);
+  --shadow-offset-x: var(--shadow-offset-x);
+  --shadow-spread: var(--shadow-spread);
+  --shadow-blur: var(--shadow-blur);
+  --shadow-opacity: var(--shadow-opacity);
+  --color-shadow-color: var(--shadow-color);
+  --color-destructive-foreground: var(--destructive-foreground);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html,
+body {
+  min-height: 100%;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+}
+
+.animate-fade-in {
+  animation: fade-in 180ms ease-out;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.t1-card {
+  border: 1px solid var(--app-border);
+  border-radius: 8px;
+  background: var(--app-panel);
+  box-shadow: 0 8px 24px rgba(24, 58, 52, 0.06);
+}
+
+.t1-card-body {
+  padding: 1.25rem;
+}
+
+.t1-card-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--app-text);
+  font-weight: 700;
+}
+
+.t1-stat-grid {
+  display: grid;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--app-border);
+  border-radius: 8px;
+  background: var(--app-panel);
+  box-shadow: 0 8px 24px rgba(24, 58, 52, 0.06);
+}
+
+.t1-stat-grid-horizontal {
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+
+.t1-stat {
+  position: relative;
+  min-height: 8.25rem;
+  padding: 1rem;
+}
+
+.t1-stat + .t1-stat {
+  border-top: 1px solid var(--app-border);
+}
+
+@media (min-width: 1024px) {
+  .t1-stat-grid-horizontal .t1-stat + .t1-stat {
+    border-top: 0;
+    border-left: 1px solid var(--app-border);
+  }
+}
+
+.t1-stat-figure {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  color: var(--app-muted);
+}
+
+.t1-stat-title {
+  color: var(--app-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.t1-stat-value {
+  margin-top: 0.35rem;
+  color: var(--app-text);
+  font-size: 1.7rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.t1-stat-desc {
+  margin-top: 0.35rem;
+  color: var(--app-muted);
+  font-size: 0.78rem;
+}
+
+.t1-btn {
+  display: inline-flex;
+  min-height: 2rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  padding: 0.45rem 0.85rem;
+  color: var(--app-text);
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, box-shadow 120ms ease;
+}
+
+.t1-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.t1-btn-sm {
+  min-height: 2rem;
+  padding: 0.45rem 0.75rem;
+  font-size: 0.78rem;
+}
+
+.t1-btn-xs {
+  min-height: 1.65rem;
+  padding: 0.32rem 0.55rem;
+  font-size: 0.72rem;
+}
+
+.t1-btn-circle {
+  width: 2rem;
+  padding: 0;
+  border-radius: 999px;
+}
+
+.t1-btn-primary,
+.t1-btn-secondary {
+  background: var(--app-primary);
+  color: #ffffff;
+}
+
+.t1-btn-primary:hover,
+.t1-btn-secondary:hover {
+  background: var(--app-primary-strong);
+}
+
+.t1-btn-ghost {
+  background: transparent;
+  color: var(--app-muted);
+}
+
+.t1-btn-ghost:hover {
+  background: var(--app-panel-soft);
+  color: var(--app-text);
+}
+
+.t1-btn-outline {
+  border-color: var(--app-border);
+  background: var(--app-panel);
+  color: var(--app-primary);
+}
+
+.t1-btn-outline:hover {
+  border-color: var(--app-primary);
+  background: var(--app-primary-soft);
+}
+
+.t1-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  padding: 0.2rem 0.55rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.t1-badge-sm,
+.t1-badge-xs {
+  padding: 0.16rem 0.45rem;
+  font-size: 0.68rem;
+}
+
+.t1-badge-primary,
+.t1-badge-secondary {
+  background: var(--app-primary-soft);
+  color: var(--app-primary-strong);
+}
+
+.t1-badge-success {
+  background: var(--app-success-soft);
+  color: var(--app-success);
+}
+
+.t1-badge-warning {
+  background: var(--app-warning-soft);
+  color: var(--app-warning);
+}
+
+.t1-badge-error {
+  background: var(--app-danger-soft);
+  color: var(--app-danger);
+}
+
+.t1-badge-info {
+  background: var(--app-info-soft);
+  color: var(--app-info);
+}
+
+.t1-badge-ghost,
+.t1-badge-neutral {
+  background: var(--app-panel-soft);
+  color: var(--app-muted);
+}
+
+.t1-badge-outline {
+  border-color: var(--app-border);
+  background: transparent;
+  color: var(--app-muted);
+}
+
+.t1-input,
+.t1-select {
+  min-height: 2rem;
+  border: 1px solid var(--app-border);
+  border-radius: 8px;
+  background: var(--app-panel);
+  padding: 0.4rem 0.65rem;
+  color: var(--app-text);
+  font-size: 0.82rem;
+  outline: none;
+}
+
+.t1-input:focus,
+.t1-select:focus {
+  border-color: var(--app-primary);
+  box-shadow: 0 0 0 3px rgba(25, 124, 115, 0.14);
+}
+
+.t1-input-xs,
+.t1-select-xs {
+  min-height: 1.65rem;
+  padding: 0.25rem 0.45rem;
+  font-size: 0.72rem;
+}
+
+.t1-input-sm,
+.t1-select-sm {
+  min-height: 2rem;
+  padding: 0.38rem 0.6rem;
+  font-size: 0.78rem;
+}
+
+.t1-checkbox {
+  width: 0.95rem;
+  height: 0.95rem;
+  accent-color: var(--app-primary);
+}
+
+.t1-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  border: 1px solid var(--app-border);
+  border-radius: 8px;
+  background: var(--app-panel);
+  padding: 0.85rem 1rem;
+  color: var(--app-text);
+}
+
+.t1-alert-info {
+  border-color: #b7ddf0;
+  background: var(--app-info-soft);
+  color: var(--app-info);
+}
+
+.t1-alert-success {
+  border-color: #b7ecd6;
+  background: var(--app-success-soft);
+  color: var(--app-success);
+}
+
+.t1-alert-warning {
+  border-color: #f1d19a;
+  background: var(--app-warning-soft);
+  color: var(--app-warning);
+}
+
+.t1-progress {
+  width: 100%;
+  height: 0.42rem;
+  overflow: hidden;
+  border: 0;
+  border-radius: 999px;
+  background: var(--app-panel-soft);
+}
+
+.t1-progress::-webkit-progress-bar {
+  background: var(--app-panel-soft);
+}
+
+.t1-progress::-webkit-progress-value {
+  border-radius: 999px;
+  background: var(--app-primary);
+}
+
+.t1-progress::-moz-progress-bar {
+  border-radius: 999px;
+  background: var(--app-primary);
+}
+
+.t1-progress-error::-webkit-progress-value {
+  background: var(--app-danger);
+}
+
+.t1-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.t1-table th,
+.t1-table td {
+  border-bottom: 1px solid var(--app-border);
+  padding: 0.75rem;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.t1-table th {
+  color: var(--app-muted);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.t1-table tbody tr:hover {
+  background: var(--app-panel-soft);
+}
+
+.t1-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  background: rgba(16, 32, 29, 0.45);
+  padding: 1rem;
+}
+
+.t1-modal-box {
+  width: min(100%, 42rem);
+  max-height: calc(100vh - 2rem);
+  overflow: auto;
+  border-radius: 8px;
+  background: var(--app-panel);
+  padding: 1.25rem;
+  box-shadow: 0 24px 80px rgba(16, 32, 29, 0.28);
+}
+
+.t1-loading {
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 3px solid var(--app-border);
+  border-top-color: var(--app-primary);
+  border-radius: 999px;
+  animation: spin 800ms linear infinite;
+}
+
+.t1-loading-xs {
+  width: 0.9rem;
+  height: 0.9rem;
+  border-width: 2px;
+}
+
+.t1-loading-lg {
+  width: 2.4rem;
+  height: 2.4rem;
+}
+
+.t1-loading-md,
+.t1-loading-spinner {
+  display: inline-block;
+}
+
+.t1-toggle {
+  width: 2.1rem;
+  height: 1.15rem;
+  cursor: pointer;
+  appearance: none;
+  border-radius: 999px;
+  background: var(--app-border);
+  position: relative;
+  transition: background-color 120ms ease;
+}
+
+.t1-toggle::after {
+  content: "";
+  position: absolute;
+  top: 0.15rem;
+  left: 0.15rem;
+  width: 0.85rem;
+  height: 0.85rem;
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: 0 1px 4px rgba(16, 32, 29, 0.25);
+  transition: transform 120ms ease;
+}
+
+.t1-toggle:checked {
+  background: var(--app-primary);
+}
+
+.t1-toggle:checked::after {
+  transform: translateX(0.95rem);
+}
+
+.t1-toggle-sm {
+  width: 2rem;
+  height: 1.05rem;
+}
+
+.t1-navbar {
+  display: flex;
+  align-items: center;
+}
+
+.t1-menu {
+  display: flex;
+  flex-direction: column;
+  list-style: none;
+}
+
+.t1-menu-title {
+  color: var(--app-muted);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.t1-dropdown {
+  position: relative;
+}
+
+.t1-avatar {
+  display: inline-grid;
+  place-items: center;
+}
+
+.t1-placeholder {
+  display: inline-grid;
+  place-items: center;
+}
+
+.t1-tooltip {
+  position: relative;
+}
+
+.t1-tooltip:hover::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + 0.45rem);
+  left: 50%;
+  z-index: 20;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 12rem;
+  border-radius: 8px;
+  background: var(--app-text);
+  color: #ffffff;
+  padding: 0.35rem 0.55rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.t1-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.t1-timeline > li {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  column-gap: 1rem;
+}
+
+.t1-timeline-middle {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.t1-timeline-start,
+.t1-timeline-end {
+  grid-column: 2;
+}
+
+.label {
+  display: inline-flex;
+  align-items: center;
+}
+
+.text-neutral {
+  color: var(--app-muted);
+}
+
+.text-neutral-content {
+  color: #ffffff;
+}
+
+.bg-neutral {
+  background-color: var(--app-muted);
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.text-primary,
+.text-secondary {
+  color: var(--app-primary);
+}
+
+.text-success {
+  color: var(--app-success);
+}
+
+.text-warning {
+  color: var(--app-warning);
+}
+
+.text-error {
+  color: var(--app-danger);
+}
+
+.text-info {
+  color: var(--app-info);
+}
+
+.text-base-content {
+  color: var(--app-text);
+}
+
+.text-base-content\/70 {
+  color: rgba(16, 32, 29, 0.7);
+}
+
+.text-base-content\/60 {
+  color: rgba(16, 32, 29, 0.6);
+}
+
+.text-base-content\/50 {
+  color: rgba(16, 32, 29, 0.5);
+}
+
+.text-base-content\/40 {
+  color: rgba(16, 32, 29, 0.4);
+}
+
+.text-base-content\/30 {
+  color: rgba(16, 32, 29, 0.3);
+}
+
+.bg-base-100 {
+  background-color: var(--app-panel);
+}
+
+.bg-base-200,
+.bg-base-300,
+.bg-base-200\/40,
+.bg-base-200\/50,
+.bg-base-200\/60 {
+  background-color: var(--app-panel-soft);
+}
+
+.bg-base-content {
+  background-color: var(--app-text);
+}
+
+.bg-base-content\/20 {
+  background-color: rgba(16, 32, 29, 0.2);
+}
+
+.text-base-100 {
+  color: var(--app-panel);
+}
+
+.bg-secondary,
+.bg-primary {
+  background-color: var(--app-primary);
+}
+
+.bg-secondary\/5 {
+  background-color: rgba(25, 124, 115, 0.05);
+}
+
+.bg-secondary\/10 {
+  background-color: rgba(25, 124, 115, 0.1);
+}
+
+.bg-secondary-content\/20 {
+  background-color: rgba(255, 255, 255, 0.2);
+}
+
+.bg-info\/10 {
+  background-color: rgba(40, 111, 159, 0.1);
+}
+
+.bg-error,
+.bg-error\/10 {
+  background-color: var(--app-danger-soft);
+}
+
+.bg-warning {
+  background-color: var(--app-warning);
+}
+
+.bg-success {
+  background-color: var(--app-success);
+}
+
+.border-error {
+  border-color: var(--app-danger);
+}
+
+.border-info\/30 {
+  border-color: rgba(40, 111, 159, 0.3);
+}
+
+.ring-error\/20 {
+  --tw-ring-color: rgba(184, 66, 66, 0.2);
+}
+
+.text-secondary-content,
+.text-primary-content {
+  color: #ffffff;
+}
+
+.border-base-200,
+.border-base-300 {
+  border-color: var(--app-border);
+}
+
+.dark {
+  --background: oklch(0.2891 0 0);
+  --foreground: oklch(0.8945 0 0);
+  --card: oklch(0.3211 0 0);
+  --card-foreground: oklch(0.8945 0 0);
+  --popover: oklch(0.3211 0 0);
+  --popover-foreground: oklch(0.8945 0 0);
+  --primary: oklch(0.7572 0 0);
+  --primary-foreground: oklch(0.2891 0 0);
+  --secondary: oklch(0.4676 0 0);
+  --secondary-foreground: oklch(0.8078 0 0);
+  --muted: oklch(0.3904 0 0);
+  --muted-foreground: oklch(0.7058 0 0);
+  --accent: oklch(0.9067 0 0);
+  --accent-foreground: oklch(0.3211 0 0);
+  --destructive: oklch(0.7915 0.0491 18.2410);
+  --border: oklch(0.4276 0 0);
+  --input: oklch(0.3211 0 0);
+  --ring: oklch(0.8078 0 0);
+  --chart-1: oklch(0.9521 0 0);
+  --chart-2: oklch(0.8576 0 0);
+  --chart-3: oklch(0.7572 0 0);
+  --chart-4: oklch(0.6534 0 0);
+  --chart-5: oklch(0.5452 0 0);
+  --sidebar: oklch(0.2478 0 0);
+  --sidebar-foreground: oklch(0.8945 0 0);
+  --sidebar-primary: oklch(0.7572 0 0);
+  --sidebar-primary-foreground: oklch(0.2478 0 0);
+  --sidebar-accent: oklch(0.9067 0 0);
+  --sidebar-accent-foreground: oklch(0.3211 0 0);
+  --sidebar-border: oklch(0.4276 0 0);
+  --sidebar-ring: oklch(0.8078 0 0);
+  --destructive-foreground: oklch(0.2891 0 0);
+  --radius: 0.625rem;
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-serif: Georgia, serif;
+  --font-mono: "Fira Code", "Courier New", monospace;
+  --shadow-color: #000000;
+  --shadow-opacity: 0.03;
+  --shadow-blur: 5px;
+  --shadow-spread: 0px;
+  --shadow-offset-x: 1px;
+  --shadow-offset-y: 4px;
+  --letter-spacing: 0.5px;
+  --spacing: 0.25rem;
+  --shadow-2xs: 1px 4px 5px 0px hsl(0 0% 0% / 0.01);
+  --shadow-xs: 1px 4px 5px 0px hsl(0 0% 0% / 0.01);
+  --shadow-sm: 1px 4px 5px 0px hsl(0 0% 0% / 0.03), 1px 1px 2px -1px hsl(0 0% 0% / 0.03);
+  --shadow: 1px 4px 5px 0px hsl(0 0% 0% / 0.03), 1px 1px 2px -1px hsl(0 0% 0% / 0.03);
+  --shadow-md: 1px 4px 5px 0px hsl(0 0% 0% / 0.03), 1px 2px 4px -1px hsl(0 0% 0% / 0.03);
+  --shadow-lg: 1px 4px 5px 0px hsl(0 0% 0% / 0.03), 1px 4px 6px -1px hsl(0 0% 0% / 0.03);
+  --shadow-xl: 1px 4px 5px 0px hsl(0 0% 0% / 0.03), 1px 8px 10px -1px hsl(0 0% 0% / 0.03);
+  --shadow-2xl: 1px 4px 5px 0px hsl(0 0% 0% / 0.07);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+    letter-spacing: var(--tracking-normal);
+  }
+  html {
+    @apply font-sans;
+  }
+}
+
+/* ============================================================================
+   EFFERD "Dashboard 9" theme
+   Scoped dark theme for the /dashboard shell. Everything below is gated behind
+   `.efferd` so the marketing site and the hand-drawn light theme are untouched.
+   ========================================================================== */
+
+/* ----------------------------------------------------------------------------
+   Dashboard 9 design tokens (https://efferd.com/view/dashboard-9)
+   A true dark theme: pure-black surface, near-white text, orange accent, Geist.
+   Semantic --ef-* names map 1:1 to the spec tokens (see the comment on each).
+   -------------------------------------------------------------------------- */
+.efferd {
+  --ef-bg: #000000;                    /* color.surface.base */
+  --ef-bg-soft: oklab(1 0 0 / 0.045);  /* color.surface.muted */
+  --ef-card: oklch(0.145 0 0);         /* color.surface.raised */
+  --ef-card-hover: oklch(0.269 0 0);   /* color.surface.strong */
+  --ef-border: oklch(1 0 0 / 0.1);     /* color.border.default */
+  --ef-border-soft: oklch(1 0 0 / 0.06);
+  --ef-border-strong: oklch(1 0 0 / 0.15); /* color.border.muted */
+  --ef-text: oklch(0.985 0 0);         /* color.text.primary */
+  --ef-text-dim: oklch(0.708 0 0);     /* color.text.secondary */
+  --ef-text-faint: oklch(0.556 0 0);
+  --ef-text-ghost: oklch(0.439 0 0);
+  --ef-ring: oklab(0.556 0 0 / 0.5);   /* color.focus.ring */
+  --ef-pos: #16a34a;
+  --ef-neg: #f87171;
+  --ef-accent: oklch(0.705 0.213 47.604); /* spec orange (shadow.1 ring) */
+  /* radius scale: radius.sm / radius.md */
+  --ef-radius-sm: 8px;
+  --ef-radius-md: 10px;
+  /* LED bar shades - Orange monochrome */
+  --ef-bar-top: oklch(0.705 0.213 47.604); /* New user (orange) */
+  --ef-bar-bottom: #fdba74;                /* Existing user (light peach) */
+  --ef-bar-ghost: oklch(1 0 0 / 0.06);     /* empty segment (faint) */
+
+  /* Strokes for bespoke widgets (globe lines, card corner ticks) — flip in light.
+     --ef-globe-line is an "R, G, B" triplet so the canvas can apply its own alpha. */
+  --ef-globe-line: 255, 255, 255;
+  --ef-corner: #ffffff;
+
+  /* ---- Map shadcn semantic vars to the Efferd palette so every shadcn-based
+     sub-page (Card/Button/Badge/Table/Tabs…) inherits the dark theme. ---- */
+  --background: var(--ef-bg);
+  --foreground: var(--ef-text);
+  --card: var(--ef-card);
+  --card-foreground: var(--ef-text);
+  --popover: var(--ef-card);
+  --popover-foreground: var(--ef-text);
+  --primary: var(--ef-text);
+  --primary-foreground: var(--ef-bg);
+  --secondary: var(--ef-card-hover);
+  --secondary-foreground: var(--ef-text);
+  --muted: oklch(0.205 0 0);
+  --muted-foreground: var(--ef-text-dim);
+  --accent: var(--ef-card-hover);
+  --accent-foreground: var(--ef-text);
+  --destructive: var(--ef-neg);
+  --destructive-foreground: var(--ef-text);
+  --border: var(--ef-border);
+  --input: var(--ef-border);
+  --ring: var(--ef-ring);
+  --chart-1: oklch(0.705 0.213 47.604);
+  --chart-2: oklch(0.646 0.18 42);
+  --chart-3: oklch(0.78 0.16 56);
+  --chart-4: oklch(0.86 0.12 80);
+  --chart-5: oklch(0.5 0.14 40);
+  --sidebar: var(--ef-bg);
+  --sidebar-foreground: var(--ef-text);
+  --sidebar-primary: var(--ef-accent);
+  --sidebar-primary-foreground: var(--ef-bg);
+  --sidebar-accent: var(--ef-card-hover);
+  --sidebar-accent-foreground: var(--ef-text);
+  --sidebar-border: var(--ef-border);
+  --sidebar-ring: var(--ef-ring);
+
+  /* Legacy --app-* (t1- classes) → dark, for safety */
+  --app-bg: var(--ef-bg);
+  --app-panel: var(--ef-card);
+  --app-panel-soft: var(--ef-card-hover);
+  --app-border: var(--ef-border);
+  --app-text: var(--ef-text);
+  --app-muted: var(--ef-text-dim);
+  --app-primary: var(--ef-accent);
+
+  /* Geist grotesk for the shell; falls back to system grotesk pre-hydration */
+  font-family: var(--font-geist), "Geist Fallback", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  letter-spacing: normal;
+  background: var(--ef-bg);
+  color: var(--ef-text);
+}
+
+/* shadcn cards adopt the Efferd card look (sharp corners, themed border). */
+.efferd [data-slot="card"] {
+  border-radius: 0;
+  border: 1px solid var(--ef-border);
+  --tw-ring-color: transparent;
+}
+
+/* ----------------------------------------------------------------------------
+   LIGHT THEME — toggled by `theme-light` on <html>. Flips both the --ef-* tokens
+   and the shadcn/--app-* vars to light values; the orange accent stays.
+   -------------------------------------------------------------------------- */
+html.theme-light .efferd {
+  --ef-bg: #ffffff;
+  --ef-bg-soft: oklch(0.97 0 0);
+  --ef-card: #ffffff;
+  --ef-card-hover: oklch(0.955 0 0);
+  --ef-border: oklch(0 0 0 / 0.1);
+  --ef-border-soft: oklch(0 0 0 / 0.06);
+  --ef-border-strong: oklch(0 0 0 / 0.16);
+  --ef-text: oklch(0.205 0 0);
+  --ef-text-dim: oklch(0.44 0 0);
+  --ef-text-faint: oklch(0.556 0 0);
+  --ef-text-ghost: oklch(0.65 0 0);
+  --ef-ring: oklab(0.556 0 0 / 0.5);
+  --ef-pos: #16a34a;
+  --ef-neg: #dc2626;
+  --ef-accent: oklch(0.705 0.213 47.604);
+  --ef-bar-ghost: oklch(0 0 0 / 0.06);
+  --ef-globe-line: 0, 0, 0;
+  --ef-corner: oklch(0.6 0 0);
+
+  --background: var(--ef-bg);
+  --foreground: var(--ef-text);
+  --card: var(--ef-card);
+  --card-foreground: var(--ef-text);
+  --popover: var(--ef-card);
+  --popover-foreground: var(--ef-text);
+  --primary: var(--ef-text);
+  --primary-foreground: var(--ef-bg);
+  --secondary: var(--ef-card-hover);
+  --secondary-foreground: var(--ef-text);
+  --muted: oklch(0.96 0 0);
+  --muted-foreground: var(--ef-text-dim);
+  --accent: var(--ef-card-hover);
+  --accent-foreground: var(--ef-text);
+  --destructive: var(--ef-neg);
+  --destructive-foreground: #ffffff;
+  --border: var(--ef-border);
+  --input: oklch(0 0 0 / 0.12);
+  --ring: var(--ef-ring);
+  --sidebar: var(--ef-bg);
+  --sidebar-foreground: var(--ef-text);
+  --sidebar-accent: var(--ef-card-hover);
+  --sidebar-accent-foreground: var(--ef-text);
+  --sidebar-border: var(--ef-border);
+
+  --app-bg: var(--ef-bg);
+  --app-panel: var(--ef-card);
+  --app-panel-soft: var(--ef-card-hover);
+  --app-border: var(--ef-border);
+  --app-text: var(--ef-text);
+  --app-muted: var(--ef-text-dim);
+}
+
+.efferd * {
+  letter-spacing: normal;
+  border-color: var(--ef-border);
+}
+
+/* The reference renders every numeral in Geist Mono (font-mono + tabular).
+   Targeting .tabular-nums flips all stat values/headlines at once. */
+.efferd .tabular-nums {
+  font-family: var(--font-geist-mono), ui-monospace, "SFMono-Regular", "Geist Mono Fallback", monospace;
+  font-feature-settings: "tnum" 1;
+}
+
+.efferd ::selection {
+  background: oklch(0.705 0.213 47.604 / 0.25);
+}
+
+.dashboard-dialog-theme {
+  --modal-bg: #0b0b0b;
+  --modal-panel: #111111;
+  --modal-panel-soft: #181818;
+  --modal-panel-hover: #202020;
+  --modal-border: rgba(255, 255, 255, 0.12);
+  --modal-border-strong: rgba(255, 255, 255, 0.2);
+  --modal-text: #f8fafc;
+  --modal-text-dim: #94a3b8;
+  --modal-text-faint: #64748b;
+  --modal-primary: #f8fafc;
+  --modal-primary-foreground: #050505;
+  --modal-link: #60a5fa;
+  --modal-shadow: 0 28px 90px rgba(0, 0, 0, 0.55);
+  --ef-bg: var(--modal-bg);
+  --ef-card: var(--modal-panel);
+  --ef-bg-soft: var(--modal-panel-soft);
+  --ef-card-hover: var(--modal-panel-hover);
+  --ef-border: var(--modal-border);
+  --ef-border-strong: var(--modal-border-strong);
+  --ef-text: var(--modal-text);
+  --ef-text-dim: var(--modal-text-dim);
+  --ef-text-faint: var(--modal-text-faint);
+  --ef-corner: var(--modal-text);
+  background: var(--modal-bg);
+  color: var(--modal-text);
+  font-family: var(--font-geist), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+html.theme-light .dashboard-dialog-theme {
+  --modal-bg: #ffffff;
+  --modal-panel: #ffffff;
+  --modal-panel-soft: #f8fafc;
+  --modal-panel-hover: #f1f5f9;
+  --modal-border: #e2e8f0;
+  --modal-border-strong: #cbd5e1;
+  --modal-text: #0f172a;
+  --modal-text-dim: #64748b;
+  --modal-text-faint: #94a3b8;
+  --modal-primary: #020617;
+  --modal-primary-foreground: #ffffff;
+  --modal-link: #2563eb;
+  --modal-shadow: 0 28px 90px rgba(15, 23, 42, 0.22);
+}
+
+html.theme-dark .dashboard-dialog-theme {
+  --modal-bg: #0b0b0b;
+  --modal-panel: #111111;
+  --modal-panel-soft: #181818;
+  --modal-panel-hover: #202020;
+  --modal-border: rgba(255, 255, 255, 0.12);
+  --modal-border-strong: rgba(255, 255, 255, 0.2);
+  --modal-text: #f8fafc;
+  --modal-text-dim: #94a3b8;
+  --modal-text-faint: #64748b;
+  --modal-primary: #f8fafc;
+  --modal-primary-foreground: #050505;
+  --modal-link: #60a5fa;
+  --modal-shadow: 0 28px 90px rgba(0, 0, 0, 0.55);
+}
+
+.dashboard-dialog-theme ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.dashboard-dialog-theme ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.dashboard-dialog-theme ::-webkit-scrollbar-thumb {
+  background: var(--modal-border-strong);
+  border: 2px solid var(--modal-bg);
+  border-radius: 999px;
+}
+
+/* Keyboard-first focus: a visible ring on every interactive element (WCAG 2.2
+   AA — focus-visible is required and must never be hidden). */
+.efferd :is(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--ef-ring);
+  outline-offset: 2px;
+  border-radius: var(--ef-radius-sm);
+}
+
+/* Thin scrollbars to match the dark UI */
+.efferd ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+.efferd ::-webkit-scrollbar-track {
+  background: transparent;
+}
+.efferd ::-webkit-scrollbar-thumb {
+  background: oklch(0.32 0 0);
+  border-radius: 999px;
+  border: 2px solid var(--ef-bg);
+}
+.efferd ::-webkit-scrollbar-thumb:hover {
+  background: oklch(0.45 0 0);
+}
+
+.ef-card {
+  background: var(--ef-card);
+  border: 1px solid var(--ef-border);
+  border-radius: 0; /* pointed corners, per reference */
+  position: relative;
+}
+
+/* Small white L-ticks at each card corner; brighten when the card is hovered. */
+.ef-corner {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  pointer-events: none;
+  opacity: 0.5;
+  transition: opacity 150ms ease, border-color 150ms ease;
+}
+.ef-corner-tl { top: -1px; left: -1px; border-top: 1px solid var(--ef-corner); border-left: 1px solid var(--ef-corner); }
+.ef-corner-tr { top: -1px; right: -1px; border-top: 1px solid var(--ef-corner); border-right: 1px solid var(--ef-corner); }
+.ef-corner-bl { bottom: -1px; left: -1px; border-bottom: 1px solid var(--ef-corner); border-left: 1px solid var(--ef-corner); }
+.ef-corner-br { bottom: -1px; right: -1px; border-bottom: 1px solid var(--ef-corner); border-right: 1px solid var(--ef-corner); }
+.ef-card:hover .ef-corner { opacity: 1; }
+.ef-card:hover { border-color: var(--ef-border-strong); }
+
+/* card entrance */
+.ef-rise {
+  animation: ef-rise 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes ef-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* LED bar segment grow-in: each bar scales up from the baseline */
+@keyframes ef-grow {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+/* donut stroke draw-in */
+@keyframes ef-donut {
+  from {
+    stroke-dashoffset: var(--ef-dash);
+  }
+  to {
+    stroke-dashoffset: var(--ef-dash-final);
+  }
+}
+
+/* subtle pulse for the "live" notification dot */
+@keyframes ef-pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+.ef-pulse {
+  animation: ef-pulse 2s ease-in-out infinite;
 }

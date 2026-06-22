@@ -1,99 +1,168 @@
 import { useEffect, useRef, useState } from "react";
+import {
+  motion,
+  useScroll,
+  useSpring,
+  useTransform,
+  useMotionValue,
+  type MotionValue,
+} from "framer-motion";
 import "./Features.css";
+import {
+  AttributionAnimation,
+  SpyAnimation,
+  TimestampsAnimation,
+  DashboardAnimation,
+  ExitPopupAnimation,
+} from "./FeatureAnimations";
 
 const ASSETS = {
-  arch: "/assets/features-arch.png",       
+  arch: "/assets/features-arch.png",
 };
 
-const PILLARS_LIST = [
+type CardDef = {
+  id: string;
+  title: string;
+  desc: string;
+  wide?: boolean;
+};
+
+const topCards: CardDef[] = [
   {
-    id: "attrib",
-    title: "Attribution Dashboard",
-    desc: "Connect every course sale or booking back to the exact video, reel, or tweet that caused it. Supports 5 models.",
-    icon: "📈"
-  },
-  {
-    id: "journey",
-    title: "Journey Intelligence",
-    desc: "Stitch anonymous platform touches into a single timeline map. Watch customer behavior across multiple days.",
-    icon: "🗺️"
-  },
-  {
-    id: "insta",
-    title: "Instagram DM Attribution",
-    desc: "Track keywords to conversational auto-DMs, custom tracking links, and ultimate checkouts.",
-    icon: "💬"
-  },
-  {
-    id: "yt",
-    title: "YouTube Timestamps",
-    desc: "Pinpoint the exact second in your video where people click links. See what content is doing the selling.",
-    icon: "🎥"
-  },
-  {
-    id: "crm",
-    title: "Content CRM",
-    desc: "Click any customer to see their path. Or click any video to see all buyers it generated. Bi-directional value mapping.",
-    icon: "👥"
-  },
-  {
-    id: "score",
-    title: "Content Value Scoring",
-    desc: "Automatically grade every post on its direct revenue influence. Focus on what gets cash, not just views.",
-    icon: "🏆"
-  },
-  {
-    id: "reddit",
-    title: "Reddit Revenue Intel",
-    desc: "Track which subreddits and posts generate leads and sales. Discover high-converting communities.",
-    icon: "🤖"
-  },
-  {
-    id: "twitter",
-    title: "X (Twitter) DM Flows",
-    desc: "Send automated messages to comment triggers on your tweets, fully tracking click-throughs and LTV.",
-    icon: "🐦"
-  },
-  {
-    id: "linkedin",
-    title: "LinkedIn Auto-DMs",
-    desc: "Automate direct message sequences from post comment triggers to capture leads and attribute sales.",
-    icon: "💼"
-  },
-  {
-    id: "exit",
-    title: "Smart Exit Personalization",
-    desc: "Deliver custom overlays based on user behavior (e.g. watched 80% of VSL vs bounced in 5 seconds).",
-    icon: "🚪"
+    id: "attribution",
+    title: "See Which Post Made You Money",
+    desc: "Every time someone buys your course, Track 1on1 shows you exactly which Instagram reel, YouTube video, or tweet sent them to you. No more guessing which content is actually working.",
   },
   {
     id: "spy",
-    title: "Competitor Research",
-    desc: "Analyze any account to discover top engagement hooks, video blueprint frameworks, and CTA copies.",
-    icon: "🔍"
-  }
+    title: "Spy on What's Working in Your Niche",
+    desc: "Type in any competitor's account. Track 1on1 will show you which of their posts get the most views and engagement, then give you a content outline so you can create your own version of their best content.",
+  },
+  {
+    id: "timestamps",
+    title: "YouTube Click Timestamps",
+    desc: "See the exact minute in your YouTube video where people paused and clicked the link to your page. Now you know which part of your video is doing the selling—and you can make more of it.",
+  },
 ];
+
+const bottomCards: CardDef[] = [
+  {
+    id: "dashboard",
+    title: "One Dashboard for Everything",
+    desc: "See all your numbers in one place—which content made the most money, how long it takes someone to go from watching your video to buying, and which platform is sending you the best buyers.",
+    wide: true,
+  },
+  {
+    id: "popups",
+    title: "Smart Exit Popups",
+    desc: "When someone is about to leave your page, Track 1on1 shows them the right message based on what they actually did. Watched 80% but didn't buy? They get a payment plan. Bounced early? They get a free lead magnet.",
+    wide: false,
+  },
+];
+
+function renderFeatureVisual(id: string, progress: MotionValue<number>) {
+  switch (id) {
+    case "attribution":
+      return <AttributionAnimation progress={progress} />;
+    case "spy":
+      return <SpyAnimation progress={progress} />;
+    case "timestamps":
+      return <TimestampsAnimation progress={progress} />;
+    case "dashboard":
+      return <DashboardAnimation progress={progress} />;
+    case "popups":
+      return <ExitPopupAnimation progress={progress} />;
+    default:
+      return null;
+  }
+}
+
+function FeatureCard({
+  card,
+  index,
+  rowOffset,
+}: {
+  card: CardDef;
+  index: number;
+  rowOffset: number;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  // Scroll progress of THIS card through the viewport (0 entering → 1 leaving).
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start end", "end start"],
+  });
+  // Smooth it so the scrubbed demos don't feel twitchy on fast scrolls.
+  const progress = useSpring(scrollYProgress, {
+    stiffness: 90,
+    damping: 28,
+    mass: 0.5,
+  });
+
+  // Subtle parallax + scale on the inner demo window as the card travels.
+  const innerY = useTransform(progress, [0, 0.5, 1], [10, 0, -10]);
+  const innerScale = useTransform(progress, [0, 0.5, 1], [1.05, 1.08, 1.05]);
+
+  // Pointer-driven 3D tilt.
+  const rotateXRaw = useMotionValue(0);
+  const rotateYRaw = useMotionValue(0);
+  const rotateX = useSpring(rotateXRaw, { stiffness: 220, damping: 18 });
+  const rotateY = useSpring(rotateYRaw, { stiffness: 220, damping: 18 });
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const el = ref.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width - 0.5;
+    const py = (e.clientY - rect.top) / rect.height - 0.5;
+    rotateYRaw.set(px * 6);
+    rotateXRaw.set(-py * 6);
+  };
+  const handlePointerLeave = () => {
+    rotateXRaw.set(0);
+    rotateYRaw.set(0);
+  };
+
+  return (
+    <motion.div
+      ref={ref}
+      className={`feat-card ${card.wide ? "feat-card--wide" : ""}`}
+      initial={{ opacity: 0, y: 46 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "0px 0px -12% 0px" }}
+      transition={{
+        duration: 0.7,
+        ease: [0.16, 1, 0.3, 1],
+        delay: (index + rowOffset) * 0.08,
+      }}
+      whileHover={{ y: -6 }}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
+      style={{ rotateX, rotateY, transformPerspective: 900 }}
+    >
+      <div className="feat-card__img-wrap">
+        <motion.div
+          className="feat-anim-parallax"
+          style={{ y: innerY, scale: innerScale }}
+        >
+          {renderFeatureVisual(card.id, progress)}
+        </motion.div>
+      </div>
+      <div className="feat-card__body">
+        <h3 className="feat-card__title">{card.title}</h3>
+        <p className="feat-card__desc">{card.desc}</p>
+      </div>
+    </motion.div>
+  );
+}
 
 export default function Features() {
   const sectionRef = useRef<HTMLElement>(null);
-  const [scrollProgress, setScrollProgress] = useState(0);
   const [isArchVisible, setIsArchVisible] = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => {
-      const section = sectionRef.current;
-      if (!section) return;
-
-      const rect = section.getBoundingClientRect();
-      const winH = window.innerHeight;
-
-      const startPoint = winH * 0.95;
-      const endPoint = winH * 0.15;
-
-      const progress = (startPoint - rect.top) / (startPoint - endPoint);
-      setScrollProgress(Math.min(1, Math.max(0, progress)));
-    };
-
+    // Intersection Observer to trigger the isolated arch sunrise animation once.
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -108,81 +177,45 @@ export default function Features() {
       observer.observe(sectionRef.current);
     }
 
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    handleScroll();
-
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-      observer.disconnect();
-    };
+    return () => observer.disconnect();
   }, []);
 
-  const getCardStyles = (index: number) => {
-    const delayFactor = index * 0.035; 
-    const localProgress = Math.min(1, Math.max(0, (scrollProgress - delayFactor) / (1 - delayFactor)));
-
-    const translateY = (1 - localProgress) * 35; 
-    const scale = 0.97 + localProgress * 0.03;    
-
-    return {
-      transform: `translateY(${translateY}px) scale(${scale})`,
-      opacity: localProgress,
-    };
-  };
-
-  const handleCardClick = (id: string) => {
-    const el = document.getElementById("pillar-showcase");
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth" });
-      setTimeout(() => {
-        const event = new CustomEvent("changePillarTab", { detail: id });
-        window.dispatchEvent(event);
-      }, 400); // Wait for scroll animation to proceed
-    }
-  };
-
   return (
-    <section 
-      className={`features glass-bg ${isArchVisible ? "features--visible" : ""}`} 
-      id="features" 
+    <section
+      className={`features glass-bg ${isArchVisible ? "features--visible" : ""}`}
+      id="features"
       ref={sectionRef}
     >
       {/* Arch decoration */}
       <div className="features__arch-wrap" aria-hidden="true">
         <img src={ASSETS.arch} alt="" className="features__arch-img" />
-        <div className="features__arch-label">Intelligence</div>
+        <div className="features__arch-label">Features</div>
       </div>
 
       {/* Heading */}
       <div className="features__head">
         <h2 className="features__title">
-          11 Core Pillars of<br />Revenue Intelligence
+          Know Exactly what's<br />making you Money
         </h2>
         <p className="features__sub">
-          Click any of the pillars below to instantly see and interact with<br />
-          its dashboard capabilities in the interactive preview sandbox below.
+          Connect every sale back to the content that caused<br />
+          it — across YouTube, Instagram, and Twitter.
         </p>
       </div>
 
-      {/* Grid Container */}
+      {/* Cards */}
       <div className="features__container">
-        <div className="features__grid">
-          {PILLARS_LIST.map((pillar, i) => (
-            <div 
-              key={pillar.id} 
-              className="feat-card cursor-pointer"
-              style={getCardStyles(i)}
-              onClick={() => handleCardClick(pillar.id)}
-            >
-              <div className="feat-card__icon-wrap">
-                <span className="feat-card__icon">{pillar.icon}</span>
-              </div>
-              <div className="feat-card__body">
-                <h3 className="feat-card__title">{pillar.title}</h3>
-                <p className="feat-card__desc">{pillar.desc}</p>
-                <span className="feat-card__link">Interact with demo →</span>
-              </div>
-            </div>
+        {/* Top row — 3 equal columns */}
+        <div className="features__row features__row--3">
+          {topCards.map((card, i) => (
+            <FeatureCard key={card.id} card={card} index={i} rowOffset={0} />
+          ))}
+        </div>
+
+        {/* Bottom row — wide + narrow */}
+        <div className="features__row features__row--2">
+          {bottomCards.map((card, i) => (
+            <FeatureCard key={card.id} card={card} index={i} rowOffset={1.5} />
           ))}
         </div>
       </div>

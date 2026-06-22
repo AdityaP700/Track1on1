@@ -8,19 +8,53 @@ generator client {
 }
 
 model Workspace {
-  id             String          @id @default(uuid())
-  slug           String          @unique
-  name           String
-  createdAt      DateTime        @default(now())
-  updatedAt      DateTime        @updatedAt
-  members        Member[]
-  contentSources ContentSource[]
-  visitors       Visitor[]
-  contentItems   Content[]
-  smartLinks     SmartLink[]
-  dmCampaigns    DMCampaign[]
-  customers      Customer[]
-  attributionRuns AttributionRun[]
+  id                     String                   @id @default(uuid())
+  slug                   String                   @unique
+  name                   String
+  createdAt              DateTime                 @default(now())
+  updatedAt              DateTime                 @updatedAt
+  members                Member[]
+  contentSources         ContentSource[]
+  visitors               Visitor[]
+  contentItems           Content[]
+  smartLinks             SmartLink[]
+  dmCampaigns            DMCampaign[]
+  customers              Customer[]
+  attributionRuns        AttributionRun[]
+  youtubeComments        YouTubeComment[]
+  buyerDetectionAnalyses BuyerDetectionAnalysis[]
+  buyerDetectionProfiles BuyerDetectionProfile[]
+  youtubeSyncStates      YouTubeSyncState[]
+  leadLists              LeadList[]
+  leadVerifications      LeadVerification[]
+  leadActivities         LeadActivity[]
+  webhookEvents          WebhookEvent[]
+  integrationSecrets     IntegrationSecret[]
+  integrationConnections IntegrationConnection[]
+  privacyOptOuts         PrivacyOptOut[]
+  privacyRequests        PrivacyRequest[]
+  contentAnalyticsSnapshots ContentAnalyticsSnapshot[]
+  emailCampaigns         EmailCampaign[]
+  emailMessages          EmailMessage[]
+  emailTrackedLinks      EmailTrackedLink[]
+  planKey                String                   @default("starter")
+  plan                   Plan?                    @relation(fields: [planKey], references: [key])
+  // Stripe billing. planStatus: inactive | active | past_due | canceled | trialing
+  stripeCustomerId       String?                  @unique
+  stripeSubscriptionId   String?
+  planStatus             String                   @default("inactive")
+  usages                 WorkspaceUsage[]
+  customDomains          CustomDomain[]
+  invites                Invite[]
+  competitors            CompetitorChannel[]
+  contentOutlines        ContentOutline[]
+  exitPopups             ExitPopup[]
+  // Auto-deployed Smart Links point here when a video is imported (no manual setup).
+  defaultDestinationUrl  String?
+  // White-label reporting (Agency tier): brand client-facing reports.
+  brandName              String?
+  brandLogoUrl           String?
+  brandColor             String?
 }
 
 model User {
@@ -59,6 +93,7 @@ enum PlatformType {
   LINKEDIN
   REDDIT
   TIKTOK
+  FACEBOOK
   BLOG
   EMAIL
   PODCAST
@@ -66,31 +101,40 @@ enum PlatformType {
 }
 
 model ContentSource {
-  id             String       @id @default(uuid())
-  workspaceId    String
-  platform       PlatformType
-  platformId     String       // e.g. YouTube channel ID, IG handle
-  displayName    String
-  credentialsJson String?     // OAuth / access tokens encrypted
-  createdAt      DateTime     @default(now())
-  updatedAt      DateTime     @updatedAt
-  workspace      Workspace    @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  id              String       @id @default(uuid())
+  workspaceId     String
+  platform        PlatformType
+  platformId      String // e.g. YouTube channel ID, IG handle
+  displayName     String
+  provider        String?
+  providerAccountId String?
+  providerProfileId String?
+  providerUsername String?
+  metadata        Json?
+  credentialsJson String? // OAuth / access tokens encrypted
+  disconnectedAt  DateTime? // set when the creator disconnects; data is purged 7d later
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  workspace       Workspace    @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  contents        Content[]
+  analyticsSnapshots ContentAnalyticsSnapshot[]
 
   @@unique([workspaceId, platform, platformId])
+  @@index([workspaceId, provider, providerAccountId])
 }
 
 model Visitor {
-  id             String          @id @default(uuid())
+  id             String         @id @default(uuid())
   workspaceId    String
-  canonicalId    String?         // Self-reference if merged into another visitor
-  createdAt      DateTime        @default(now())
-  updatedAt      DateTime        @updatedAt
-  workspace      Workspace       @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  canonicalId    String? // Self-reference if merged into another visitor
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  workspace      Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   identityNodes  IdentityNode[]
   journeys       Journey[]
   customer       Customer?
-  mergedInto     Visitor?        @relation("MergedVisitor", fields: [canonicalId], references: [id])
-  mergedVisitors Visitor[]       @relation("MergedVisitor")
+  mergedInto     Visitor?       @relation("MergedVisitor", fields: [canonicalId], references: [id])
+  mergedVisitors Visitor[]      @relation("MergedVisitor")
 }
 
 enum IdentityType {
@@ -105,12 +149,12 @@ enum IdentityType {
 }
 
 model IdentityNode {
-  id          String       @id @default(uuid())
-  visitorId   String
-  type        IdentityType
-  value       String       // e.g. raw cookie value, email address, handle
-  createdAt   DateTime     @default(now())
-  visitor     Visitor      @relation(fields: [visitorId], references: [id], onDelete: Cascade)
+  id        String       @id @default(uuid())
+  visitorId String
+  type      IdentityType
+  value     String // e.g. raw cookie value, email address, handle
+  createdAt DateTime     @default(now())
+  visitor   Visitor      @relation(fields: [visitorId], references: [id], onDelete: Cascade)
 
   @@unique([visitorId, type, value])
   @@index([type, value])
@@ -126,95 +170,574 @@ model Journey {
 }
 
 model Conversion {
-  id             String          @id @default(uuid())
-  journeyId      String
-  eventType      String          // e.g. 'purchase', 'call_booked'
-  revenueUsd     Decimal?        @db.Decimal(10, 2)
-  currency       String          @default("USD")
-  occurredAt     DateTime        @default(now())
-  journey        Journey         @relation(fields: [journeyId], references: [id], onDelete: Cascade)
-  touches        ConversionTouch[]
+  id              String            @id @default(uuid())
+  journeyId       String
+  externalEventId String?           @unique
+  eventType       String // e.g. 'purchase', 'call_booked'
+  // The provider/source this conversion came from (e.g. 'stripe', 'kajabi',
+  // 'calendly'), for per-source attribution analytics. Null for manual/script.
+  sourceProvider  String?
+  revenueUsd      Decimal?          @db.Decimal(10, 2)
+  currency        String            @default("USD")
+  occurredAt      DateTime          @default(now())
+  journey         Journey           @relation(fields: [journeyId], references: [id], onDelete: Cascade)
+  touches         ConversionTouch[]
+
+  @@index([sourceProvider])
+}
+
+model WebhookEvent {
+  id              String    @id @default(uuid())
+  workspaceId     String
+  provider        String
+  providerAccountId String?
+  providerEventId String?
+  status          String    @default("received") // received, processed, failed, duplicate, replayed
+  payload         Json
+  error           String?
+  receivedAt      DateTime  @default(now())
+  processedAt     DateTime?
+  workspace       Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, provider, providerEventId])
+  @@unique([provider, providerAccountId, providerEventId])
+  @@index([workspaceId, provider, receivedAt])
+  @@index([provider, providerAccountId, receivedAt])
+  @@index([workspaceId, status, receivedAt])
+}
+
+model IntegrationSecret {
+  id            String    @id @default(uuid())
+  workspaceId   String
+  provider      String
+  signingSecret String
+  enabledEvents String[]  @default([])
+  allowUnsigned Boolean   @default(false)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  workspace     Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, provider])
+}
+
+model IntegrationConnection {
+  id                  String    @id @default(uuid())
+  workspaceId         String
+  provider            String
+  providerAccountId   String?
+  providerAccountName String?
+  accessToken         String?
+  refreshToken        String?
+  tokenType           String?
+  scope               String?
+  status              String    @default("connected") // connected, disconnected, error
+  setupStatus         String    @default("pending") // pending, configured, manual_required, failed, unsupported
+  setupError          String?
+  webhookEndpointUrl  String?
+  providerWebhookId   String?
+  lastSetupAt         DateTime?
+  integrationState    IntegrationState @default(DISCONNECTED)
+  triggerDeploymentAt DateTime?
+  triggerDeploymentStatus String?
+  firstEventAt        DateTime?
+  lastEventAt         DateTime?
+  lastSuccessfulEventAt DateTime?
+  lastErrorAt         DateTime?
+  lastErrorMessage    String?
+  lastWebhookProviderEventId String?
+  metadata            Json?
+  connectedAt         DateTime  @default(now())
+  disconnectedAt      DateTime?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+  workspace           Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, provider])
+  @@index([workspaceId, status])
+  @@index([workspaceId, integrationState])
+}
+
+enum IntegrationState {
+  DISCONNECTED
+  CONNECTED
+  TRIGGERS_DEPLOYING
+  WAITING_FOR_FIRST_EVENT
+  ACTIVE
+  ERROR
+}
+
+/// A tracking opt-out / suppression record for an end user. Keyed by any stable
+/// identity we can match at request time (visitor id cookie, email, or a hashed
+/// email). Once present, the Smart Link + /collect paths must not set cookies or
+/// emit events for the matching subject. Supports GDPR "object/opt-out" rights.
+model PrivacyOptOut {
+  id           String    @id @default(uuid())
+  workspaceId  String
+  subjectType  String // visitor, email, email_hash
+  subjectValue String // raw visitor id, lowercased email, or sha256 hex
+  reason       String? // user_request, dnt, gpc, admin
+  createdAt    DateTime  @default(now())
+  workspace    Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, subjectType, subjectValue])
+  @@index([workspaceId, subjectType])
+}
+
+/// A data-subject access request (DSAR): access/export, deletion, correction,
+/// portability, opt-out, or object. Tracks status so the team can demonstrate
+/// the 30-day SLA was met.
+model PrivacyRequest {
+  id           String    @id @default(uuid())
+  workspaceId  String
+  kind         String // access, deletion, correction, portability, optout, object
+  subjectType  String // visitor, email
+  subjectValue String
+  status       String    @default("received") // received, processing, completed, rejected
+  resultJson   Json?
+  note         String?
+  requestedAt  DateTime  @default(now())
+  completedAt  DateTime?
+  workspace    Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, status, requestedAt])
+  @@index([workspaceId, kind])
 }
 
 model ConversionTouch {
-  id            String      @id @default(uuid())
+  id            String       @id @default(uuid())
   conversionId  String
   contentId     String?
-  keywordId     String?     // DM keyword that triggered
+  keywordId     String? // DM keyword that triggered
   platform      PlatformType
   touchedAt     DateTime
-  touchSequence Int         // Order in journey (1, 2, 3...)
-  conversion    Conversion  @relation(fields: [conversionId], references: [id], onDelete: Cascade)
-  content       Content?    @relation(fields: [contentId], references: [id], onDelete: SetNull)
-  keyword       DMKeyword?  @relation(fields: [keywordId], references: [id], onDelete: SetNull)
+  touchSequence Int // Order in journey (1, 2, 3...)
+  conversion    Conversion   @relation(fields: [conversionId], references: [id], onDelete: Cascade)
+  content       Content?     @relation(fields: [contentId], references: [id], onDelete: SetNull)
+  keyword       DMKeyword?   @relation(fields: [keywordId], references: [id], onDelete: SetNull)
 
   @@index([conversionId, touchSequence])
 }
 
 model AttributionRun {
-  id           String   @id @default(uuid())
-  workspaceId  String
-  startedAt    DateTime @default(now())
-  completedAt  DateTime?
-  status       String   @default("RUNNING") // RUNNING, COMPLETED, FAILED
-  workspace    Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-  results      ContentAttribution[]
+  id          String               @id @default(uuid())
+  workspaceId String
+  startedAt   DateTime             @default(now())
+  completedAt DateTime?
+  status      String               @default("RUNNING") // RUNNING, COMPLETED, FAILED
+  workspace   Workspace            @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  results     ContentAttribution[]
 
   @@index([workspaceId, completedAt])
 }
 
 model Content {
-  id          String        @id @default(uuid())
-  workspaceId String
-  platform    PlatformType
-  externalId  String        // Video ID, Post ID, Tweet ID
-  title       String
-  url         String
-  publishedAt DateTime
-  createdAt   DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
-  workspace   Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-  smartLinks  SmartLink[]
-  attributions ContentAttribution[]
-  scores      ContentScore[]
-  touches     ConversionTouch[]
+  id               String               @id @default(uuid())
+  workspaceId      String
+  contentSourceId  String?
+  platform         PlatformType
+  externalId       String // Video ID, Post ID, Tweet ID
+  title            String
+  description      String?
+  url              String
+  thumbnailUrl     String?
+  durationSec      Int                  @default(0)
+  viewCount        BigInt               @default(0)
+  likeCount        BigInt               @default(0)
+  commentCount     BigInt               @default(0)
+  channelTitle     String?
+  lastSyncedAt     DateTime?
+  publishedAt      DateTime
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @updatedAt
+  workspace        Workspace            @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  contentSource    ContentSource?       @relation(fields: [contentSourceId], references: [id], onDelete: SetNull)
+  smartLinks       SmartLink[]
+  attributions     ContentAttribution[]
+  scores           ContentScore[]
+  touches          ConversionTouch[]
+  youtubeComments  YouTubeComment[]
+  youtubeSyncState YouTubeSyncState?
+  analyticsSnapshots ContentAnalyticsSnapshot[]
+  emailCampaigns   EmailCampaign[]
+  emailMessages    EmailMessage[]
 
   @@unique([workspaceId, platform, externalId])
+  @@index([contentSourceId])
+}
+
+model ContentAnalyticsSnapshot {
+  id                  String        @id @default(uuid())
+  workspaceId          String
+  contentId            String?
+  contentSourceId      String?
+  provider             String
+  providerAccountId    String?
+  platform             PlatformType
+  externalContentId    String?
+  periodStart          DateTime
+  periodEnd            DateTime
+  views                BigInt        @default(0)
+  impressions          BigInt        @default(0)
+  reach                BigInt        @default(0)
+  watchTimeSeconds     BigInt        @default(0)
+  likes                BigInt        @default(0)
+  comments             BigInt        @default(0)
+  shares               BigInt        @default(0)
+  followers            BigInt        @default(0)
+  profileLinkTaps      BigInt        @default(0)
+  raw                  Json?
+  syncedAt             DateTime      @default(now())
+  workspace            Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  content              Content?      @relation(fields: [contentId], references: [id], onDelete: SetNull)
+  contentSource        ContentSource? @relation(fields: [contentSourceId], references: [id], onDelete: SetNull)
+
+  @@unique([workspaceId, provider, providerAccountId, externalContentId, periodStart, periodEnd])
+  @@index([workspaceId, platform, periodStart])
+  @@index([contentId, periodStart])
+  @@index([contentSourceId, periodStart])
+}
+
+model YouTubeSyncState {
+  id                    String    @id @default(uuid())
+  workspaceId           String
+  contentId             String    @unique
+  externalVideoId       String
+  status                String    @default("idle") // idle, running, partial, completed, failed, quota_limited
+  syncMode              String    @default("incremental") // incremental, full
+  nextPageToken         String?
+  lastStartedAt         DateTime?
+  lastCompletedAt       DateTime?
+  lastPageSyncedAt      DateTime?
+  lastError             String?
+  pagesSynced           Int       @default(0)
+  commentsSynced        Int       @default(0)
+  createdComments       Int       @default(0)
+  updatedComments       Int       @default(0)
+  unchangedComments     Int       @default(0)
+  totalReportedComments BigInt    @default(0)
+  exhaustedAt           DateTime?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+  workspace             Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  content               Content   @relation(fields: [contentId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, externalVideoId])
+  @@index([workspaceId, status, lastPageSyncedAt])
+  @@index([workspaceId, syncMode, updatedAt])
+}
+
+model YouTubeComment {
+  id                     String                  @id @default(uuid())
+  workspaceId            String
+  contentId              String
+  youtubeCommentId       String
+  parentCommentId        String?
+  authorChannelId        String
+  authorDisplayName      String
+  authorProfileImageUrl  String?
+  textOriginal           String
+  likeCount              Int                     @default(0)
+  publishedAt            DateTime
+  updatedAt              DateTime?
+  syncedAt               DateTime                @default(now())
+  analysisStatus         String                  @default("pending") // pending, analyzed, failed
+  analysisError          String?
+  analysisTextHash       String?
+  workspace              Workspace               @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  content                Content                 @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  buyerDetectionAnalysis BuyerDetectionAnalysis?
+
+  @@unique([workspaceId, youtubeCommentId])
+  @@index([workspaceId, contentId, publishedAt])
+  @@index([workspaceId, authorChannelId])
+  @@index([workspaceId, analysisStatus])
+}
+
+model BuyerDetectionAnalysis {
+  id                 String         @id @default(uuid())
+  workspaceId        String
+  commentId          String         @unique
+  classification     String         @default("neutral") // buyer_intent, high_intent, warm_lead, neutral, negative
+  intent             String         @default("general_discussion") // purchased, wants_to_buy, asking_price, looking_for_alternative, complaint, general_discussion, spam
+  buyerProbability   Float          @default(0)
+  leadScore          Int            @default(0)
+  confidence         Float          @default(0)
+  sentiment          String         @default("neutral")
+  urgency            Int            @default(0)
+  commercialInterest Int            @default(0)
+  likelihood         Int            @default(0)
+  keywords           Json
+  reasoning          Json
+  modelName          String
+  textHash           String
+  isVerifiedCustomer Boolean        @default(false)
+  verificationSource String?
+  analyzedAt         DateTime       @default(now())
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+  workspace          Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  comment            YouTubeComment @relation(fields: [commentId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, classification, leadScore])
+  @@index([workspaceId, intent, leadScore])
+  @@index([workspaceId, analyzedAt])
+  @@index([workspaceId, textHash])
+}
+
+model BuyerDetectionCache {
+  id                 String   @id @default(uuid())
+  textHash           String   @unique
+  normalizedText     String
+  classification     String
+  intent             String   @default("general_discussion")
+  buyerProbability   Float    @default(0)
+  leadScore          Int
+  confidence         Float
+  sentiment          String
+  urgency            Int
+  commercialInterest Int
+  likelihood         Int
+  keywords           Json
+  reasoning          Json
+  modelName          String
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}
+
+model BuyerDetectionProfile {
+  id                    String             @id @default(uuid())
+  workspaceId           String
+  authorChannelId       String
+  authorDisplayName     String
+  authorProfileImageUrl String?
+  totalComments         Int                @default(0)
+  analyzedComments      Int                @default(0)
+  buyerIntentComments   Int                @default(0)
+  highIntentComments    Int                @default(0)
+  warmLeadComments      Int                @default(0)
+  negativeComments      Int                @default(0)
+  bestClassification    String             @default("neutral")
+  bestIntent            String             @default("general_discussion")
+  buyerProbability      Float              @default(0)
+  leadScore             Int                @default(0)
+  compositeScore        Int                @default(0)
+  confidence            Float              @default(0)
+  latestCommentAt       DateTime?
+  lastAnalyzedAt        DateTime?
+  topKeywords           Json
+  latestReasoning       Json
+  isVerifiedCustomer    Boolean            @default(false)
+  verificationSource    String?
+  outreachStatus        String             @default("new") // new, reviewed, contacted, qualified, won, lost, archived
+  ownerName             String?
+  notes                 String?
+  reviewedAt            DateTime?
+  contactedAt           DateTime?
+  createdAt             DateTime           @default(now())
+  updatedAt             DateTime           @updatedAt
+  workspace             Workspace          @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  listMemberships       LeadListMember[]
+  verifications         LeadVerification[]
+  activities            LeadActivity[]
+
+  @@unique([workspaceId, authorChannelId])
+  @@index([workspaceId, leadScore])
+  @@index([workspaceId, compositeScore])
+  @@index([workspaceId, bestIntent])
+  @@index([workspaceId, bestClassification])
+  @@index([workspaceId, outreachStatus])
+  @@index([workspaceId, latestCommentAt])
+}
+
+model LeadList {
+  id          String           @id @default(uuid())
+  workspaceId String
+  name        String
+  description String?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  workspace   Workspace        @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  members     LeadListMember[]
+
+  @@unique([workspaceId, name])
+  @@index([workspaceId, updatedAt])
+}
+
+model LeadListMember {
+  id        String                @id @default(uuid())
+  listId    String
+  profileId String
+  addedAt   DateTime              @default(now())
+  list      LeadList              @relation(fields: [listId], references: [id], onDelete: Cascade)
+  profile   BuyerDetectionProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@unique([listId, profileId])
+  @@index([profileId])
+}
+
+model LeadVerification {
+  id              String                @id @default(uuid())
+  workspaceId     String
+  profileId       String
+  authorChannelId String
+  source          String // stripe, hubspot, salesforce, pipedrive, convertkit, kajabi, teachable, skool, circle, manual, webhook
+  status          String                @default("verified") // verified, customer, refunded, unverified
+  externalId      String? // Stripe customer id, CRM contact id, etc.
+  email           String?
+  revenueUsd      Decimal?              @db.Decimal(10, 2)
+  metadata        Json?
+  verifiedAt      DateTime              @default(now())
+  createdAt       DateTime              @default(now())
+  workspace       Workspace             @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  profile         BuyerDetectionProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, source])
+  @@index([profileId])
+  @@index([workspaceId, authorChannelId])
+}
+
+model LeadActivity {
+  id              String                 @id @default(uuid())
+  workspaceId     String
+  profileId       String?
+  authorChannelId String
+  type            String // status_change, note, assigned, reviewed, added_to_list, verified, crm_push, exported
+  detail          String?
+  actor           String?
+  metadata        Json?
+  createdAt       DateTime               @default(now())
+  workspace       Workspace              @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  profile         BuyerDetectionProfile? @relation(fields: [profileId], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId, createdAt])
+  @@index([profileId, createdAt])
 }
 
 model SmartLink {
-  id          String        @id @default(uuid())
+  id          String    @id @default(uuid())
   workspaceId String
-  contentId   String?       // Associated content piece
-  slug        String        @unique // e.g. "l/workspace/abc"
+  contentId   String? // Associated content piece
+  slug        String    @unique // e.g. "l/workspace/abc"
   destination String
-  createdAt   DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
-  workspace   Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-  content     Content?      @relation(fields: [contentId], references: [id], onDelete: SetNull)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  content     Content?  @relation(fields: [contentId], references: [id], onDelete: SetNull)
+  emailMessages EmailMessage[]
+  emailTrackedLinks EmailTrackedLink[]
+}
+
+/**
+ * ============================ Email Tracking ============================
+ */
+
+model EmailCampaign {
+  id                 String         @id @default(uuid())
+  workspaceId        String
+  contentId          String?
+  name               String
+  description        String?
+  expectedRecipients Int?
+  status             String         @default("active") // active, completed, archived
+  completedAt        DateTime?
+  archivedAt         DateTime?
+  metadata           Json?
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+  workspace          Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  content            Content?       @relation(fields: [contentId], references: [id], onDelete: SetNull)
+  messages           EmailMessage[]
+
+  @@index([workspaceId, status])
+  @@index([workspaceId, contentId])
+}
+
+model EmailMessage {
+  id                 String             @id @default(uuid())
+  workspaceId        String
+  campaignId         String?
+  contentId          String?
+  smartLinkId        String?
+  tokenHash          String             @unique
+  recipientEmail     String?
+  recipientEmailHash String?
+  subject            String
+  status             String             @default("registered") // registered, sent, opened, clicked, bounced
+  firstOpenedAt      DateTime?
+  lastOpenedAt       DateTime?
+  openCount          Int                @default(0)
+  firstClickedAt     DateTime?
+  lastClickedAt      DateTime?
+  clickCount         Int                @default(0)
+  bouncedAt          DateTime?
+  bounceReason       String?
+  expiresAt          DateTime?
+  metadata           Json?
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+  workspace          Workspace          @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  campaign           EmailCampaign?     @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  content            Content?           @relation(fields: [contentId], references: [id], onDelete: SetNull)
+  smartLink          SmartLink?         @relation(fields: [smartLinkId], references: [id], onDelete: SetNull)
+  links              EmailTrackedLink[]
+
+  @@index([workspaceId, campaignId])
+  @@index([workspaceId, contentId])
+  @@index([workspaceId, recipientEmailHash])
+  @@index([workspaceId, status])
+}
+
+model EmailTrackedLink {
+  id             String       @id @default(uuid())
+  workspaceId    String
+  messageId      String
+  smartLinkId    String?
+  linkKey        String
+  linkText       String?
+  destinationUrl String
+  position       Int          @default(0)
+  firstClickedAt DateTime?
+  lastClickedAt  DateTime?
+  clickCount     Int          @default(0)
+  uniqueClicks   Int          @default(0)
+  metadata       Json?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  workspace      Workspace    @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  message        EmailMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  smartLink      SmartLink?   @relation(fields: [smartLinkId], references: [id], onDelete: SetNull)
+
+  @@unique([messageId, linkKey])
+  @@index([workspaceId, messageId])
+  @@index([workspaceId, smartLinkId])
 }
 
 model DMCampaign {
-  id          String      @id @default(uuid())
+  id          String       @id @default(uuid())
   workspaceId String
   platform    PlatformType
   name        String
-  isActive    Boolean     @default(true)
-  createdAt   DateTime    @default(now())
-  updatedAt   DateTime    @updatedAt
-  workspace   Workspace   @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  isActive    Boolean      @default(true)
+  // When set, this campaign is backed by a Zernio comment-to-DM automation
+  // (Instagram/Facebook): Zernio watches comments + sends the DM itself.
+  zernioAutomationId String?
+  // Optional post/reel to scope the automation to; null = account-wide.
+  platformPostId     String?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  workspace   Workspace    @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   keywords    DMKeyword[]
 }
 
 model DMKeyword {
-  id           String     @id @default(uuid())
+  id           String            @id @default(uuid())
   campaignId   String
-  keyword      String     // e.g. "guide", "training"
-  replyMessage String     // Response layout / text
-  linkAttached String?    // Auto-generated tracking link attached
-  createdAt    DateTime   @default(now())
-  updatedAt    DateTime   @updatedAt
-  campaign     DMCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  keyword      String // e.g. "guide", "training"
+  replyMessage String // Response layout / text
+  linkAttached String? // Auto-generated tracking link attached
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+  campaign     DMCampaign        @relation(fields: [campaignId], references: [id], onDelete: Cascade)
   touches      ConversionTouch[]
 
   @@unique([campaignId, keyword])
@@ -235,31 +758,182 @@ model Customer {
 }
 
 model ContentAttribution {
-  id            String   @id @default(uuid())
-  contentId     String
+  id               String         @id @default(uuid())
+  contentId        String
   attributionRunId String
-  modelType     String   // FIRST_TOUCH, LAST_TOUCH, LINEAR, TIME_DECAY, POSITION_BASED
-  revenueUsd    Decimal  @db.Decimal(10, 2)
-  calculatedAt  DateTime @default(now())
-  content       Content  @relation(fields: [contentId], references: [id], onDelete: Cascade)
-  attributionRun AttributionRun @relation(fields: [attributionRunId], references: [id], onDelete: Cascade)
+  modelType        String // FIRST_TOUCH, LAST_TOUCH, LINEAR, TIME_DECAY, POSITION_BASED
+  revenueUsd       Decimal        @db.Decimal(10, 2)
+  calculatedAt     DateTime       @default(now())
+  content          Content        @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  attributionRun   AttributionRun @relation(fields: [attributionRunId], references: [id], onDelete: Cascade)
 
   @@unique([contentId, attributionRunId, modelType])
   @@index([attributionRunId])
 }
 
 model ContentScore {
-  id            String   @id @default(uuid())
-  contentId     String
-  weekOf        DateTime // Start of week (Monday)
-  revenueScore  Decimal  @default(0) @db.Decimal(10, 2)  // Total revenue from this content
-  influenceScore Int     @default(0)  // Engagement + reach
-  leadScore     Int      @default(0)  // Leads attributed
-  customerScore Decimal  @default(0) @db.Decimal(10, 2)  // Customer LTV
-  ltvScore      Decimal  @default(0) @db.Decimal(10, 2)  // Weighted overall score
-  calculatedAt  DateTime @default(now())
-  content       Content  @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  id             String   @id @default(uuid())
+  contentId      String
+  weekOf         DateTime // Start of week (Monday)
+  revenueScore   Decimal  @default(0) @db.Decimal(10, 2) // Total revenue from this content
+  influenceScore Int      @default(0) // Engagement + reach
+  leadScore      Int      @default(0) // Leads attributed
+  customerScore  Decimal  @default(0) @db.Decimal(10, 2) // Customer LTV
+  ltvScore       Decimal  @default(0) @db.Decimal(10, 2) // Weighted overall score
+  calculatedAt   DateTime @default(now())
+  content        Content  @relation(fields: [contentId], references: [id], onDelete: Cascade)
 
   @@unique([contentId, weekOf])
   @@index([weekOf])
+}
+
+/**
+ * ============================ Plans & Usage ============================
+ */
+
+// A subscription tier. Limits are seeded from the pricing page (Starter/Pro/
+// Agency). `-1` means unlimited. `dmMonthlyLimit` is per connected platform.
+model Plan {
+  id                String      @id @default(uuid())
+  key               String      @unique // "starter" | "pro" | "agency"
+  name              String
+  priceUsd          Decimal     @default(0) @db.Decimal(10, 2)
+  maxYoutube        Int         @default(1)
+  maxInstagram      Int         @default(1)
+  maxTwitter        Int         @default(1)
+  maxReddit         Int         @default(1)
+  maxLinkedin       Int         @default(0)
+  maxClicksPerMonth Int         @default(5000)
+  maxSmartLinks     Int         @default(150)
+  maxTeamMembers    Int         @default(3)
+  dmMonthlyLimit    Int         @default(15000) // per platform
+  queuePriority     Int         @default(10) // lower = higher priority (BullMQ)
+  whiteLabel        Boolean     @default(false)
+  customDomains     Boolean     @default(false)
+  multiClient       Boolean     @default(false)
+  features          Json?
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+  workspaces        Workspace[]
+}
+
+// Monthly usage counters per workspace. One row per (workspace, YYYY-MM).
+model WorkspaceUsage {
+  id           String    @id @default(uuid())
+  workspaceId  String
+  period       String // "YYYY-MM"
+  clicks       Int       @default(0)
+  dmsInstagram Int       @default(0)
+  dmsTwitter   Int       @default(0)
+  dmsReddit    Int       @default(0)
+  dmsLinkedin  Int       @default(0)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  workspace    Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, period])
+  @@index([workspaceId])
+}
+
+/**
+ * ============================ Team Invites ============================
+ */
+
+model Invite {
+  id          String    @id @default(uuid())
+  workspaceId String
+  email       String
+  role        Role      @default(MEMBER)
+  token       String    @unique
+  acceptedAt  DateTime?
+  expiresAt   DateTime
+  createdAt   DateTime  @default(now())
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, email])
+  @@index([workspaceId])
+}
+
+/**
+ * ============================ Custom Domains ============================
+ */
+
+model CustomDomain {
+  id                String    @id @default(uuid())
+  workspaceId       String
+  domain            String    @unique
+  verified          Boolean   @default(false)
+  verificationToken String
+  verifiedAt        DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  workspace         Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId])
+}
+
+/**
+ * ===================== Competitor Intelligence =====================
+ */
+
+model CompetitorChannel {
+  id            String       @id @default(uuid())
+  workspaceId   String
+  platform      PlatformType
+  handle        String // channel id / @handle / subreddit
+  displayName   String?
+  lastSnapshot  Json? // followers, views, recent post metrics
+  lastFetchedAt DateTime?
+  createdAt     DateTime     @default(now())
+  workspace     Workspace    @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, platform, handle])
+  @@index([workspaceId])
+}
+
+/**
+ * ========================= Content Outliner =========================
+ */
+
+model ContentOutline {
+  id          String        @id @default(uuid())
+  workspaceId String
+  topic       String
+  platform    PlatformType?
+  outline     Json // { hook, sections[], cta }
+  model       String        @default("gpt-4o-mini")
+  createdAt   DateTime      @default(now())
+  workspace   Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId])
+}
+
+/**
+ * ========================= Exit-Intent Popups =========================
+ * Behavior-targeted popups shown by the on-site tracker (/t.js) when a visitor
+ * is about to leave. Rules are evaluated client-side against the visitor's
+ * watch depth / scroll depth so the right message fires (e.g. "watched 80% but
+ * didn't buy" → payment plan; "bounced early" → lead magnet).
+ */
+model ExitPopup {
+  id          String   @id @default(uuid())
+  workspaceId String
+  name        String
+  isActive    Boolean  @default(true)
+  // Targeting: only fire when the visitor's max watch/scroll % falls within
+  // [minWatchPct, maxWatchPct]. Defaults (0..100) match every visitor.
+  minWatchPct Int      @default(0)
+  maxWatchPct Int      @default(100)
+  // Content shown in the popup.
+  headline    String
+  body        String
+  ctaText     String
+  ctaUrl      String
+  // Lower number = evaluated first; first matching active popup wins per page.
+  priority    Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, isActive, priority])
 }
