@@ -92,6 +92,15 @@ async function main() {
   console.log('Seeding Track 1on1 with real YouTube-only starter data...');
   await clearWorkspaceData();
 
+  await prisma.plan.upsert({
+    where: { key: 'starter' },
+    update: {},
+    create: {
+      key: 'starter',
+      name: 'Starter Plan',
+    },
+  });
+
   const workspace = await prisma.workspace.create({
     data: {
       name: 'Track 1on1 Workspace',

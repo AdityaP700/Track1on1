@@ -9,7 +9,7 @@
     "dev:marketing": "npm run dev --workspace=apps/marketing",
     "dev:dashboard": "npm run dev --workspace=apps/dashboard",
     "dev:backend": "npm run dev --workspace=apps/backend",
-    "dev": "npm run dev:backend & npm run dev:dashboard & npm run dev:marketing",
+    "dev": "npx concurrently -k -p \"[{name}]\" -n \"backend,dashboard,marketing\" -c \"yellow,blue,green\" \"npm run dev:backend\" \"npm run dev:dashboard\" \"npm run dev:marketing\"",
     "build": "npm run build --workspace=packages/types && npm run build --workspace=packages/db && npm run build --workspace=packages/clickhouse && npm run build --workspace=apps/backend && npm run build --workspace=apps/dashboard && npm run build --workspace=apps/marketing",
     "lint": "npm run lint --workspaces",
     "test": "npm run test --workspace=apps/backend",

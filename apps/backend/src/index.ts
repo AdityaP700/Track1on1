@@ -2141,7 +2141,19 @@ async function findPipedreamEventConnection(params: {
 }
 
 async function handlePipedreamConnectWebhook(c: any) {
+  const originalJson = c.json.bind(c);
+  c.json = (data: any, status?: any, headers?: any) => {
+    const statusCode = status || 200;
+    console.log(`[DIAGNOSTIC - CONNECT WEBHOOK] Final response status code: ${statusCode}`);
+    return originalJson(data, status, headers);
+  };
+
   const read = await readWebhookRequest(c.req);
+  console.log(`[DIAGNOSTIC - CONNECT WEBHOOK] Incoming URL: ${c.req.url}`);
+  console.log(`[DIAGNOSTIC - CONNECT WEBHOOK] Request Headers: ${JSON.stringify(c.req.header(), null, 2)}`);
+  console.log(`[DIAGNOSTIC - CONNECT WEBHOOK] Raw Request Body: ${read.rawBody ?? '<empty>'}`);
+  console.log(`[DIAGNOSTIC - CONNECT WEBHOOK] Signature validation result: N/A (Connect webhook does not verify signatures)`);
+
   if (!read.ok || !read.rawBody) {
     const status = read.status === 411 || read.status === 413 ? read.status : 400;
     return c.json({ error: read.error ?? 'Invalid Pipedream webhook' }, status);
@@ -2330,7 +2342,18 @@ async function handlePipedreamConnectWebhook(c: any) {
 }
 
 async function handlePipedreamEventsWebhook(c: any) {
+  const originalJson = c.json.bind(c);
+  c.json = (data: any, status?: any, headers?: any) => {
+    const statusCode = status || 200;
+    console.log(`[DIAGNOSTIC - EVENTS WEBHOOK] Final response status code: ${statusCode}`);
+    return originalJson(data, status, headers);
+  };
+
   const read = await readWebhookRequest(c.req);
+  console.log(`[DIAGNOSTIC - EVENTS WEBHOOK] Incoming URL: ${c.req.url}`);
+  console.log(`[DIAGNOSTIC - EVENTS WEBHOOK] Request Headers: ${JSON.stringify(c.req.header(), null, 2)}`);
+  console.log(`[DIAGNOSTIC - EVENTS WEBHOOK] Raw Request Body: ${read.rawBody ?? '<empty>'}`);
+
   if (!read.ok || !read.rawBody) {
     const status = read.status === 411 || read.status === 413 ? read.status : 400;
     return c.json({ error: read.error ?? 'Invalid Pipedream event webhook' }, status);
@@ -2381,6 +2404,11 @@ async function handlePipedreamEventsWebhook(c: any) {
   const signatureValid = signingKeys.length > 0
     ? signingKeys.some((key) => isPipedreamSignatureValidWithKey(read.rawBody ?? '', signature, key))
     : config.NODE_ENV !== 'production';
+
+  console.log(`[DIAGNOSTIC - EVENTS WEBHOOK] Signature validation result: ${signatureValid}`);
+  console.log(`[DIAGNOSTIC - EVENTS WEBHOOK] Deployed trigger keys (length ${signingKeys.length}): ${JSON.stringify(signingKeys)}`);
+  console.log(`[DIAGNOSTIC - EVENTS WEBHOOK] Received signature header (x-pd-signature): ${signature}`);
+
   if (!signatureValid) {
     return c.json({ error: 'Invalid Pipedream event webhook signature' }, 401);
   }
