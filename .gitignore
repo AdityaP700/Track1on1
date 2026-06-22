@@ -64,3 +64,6 @@ node_modules
 copiedfromsource.html
 video.html
 
+# Markdown docs (not pushed)
+*.md
+
